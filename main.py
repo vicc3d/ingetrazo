@@ -416,7 +416,8 @@ def main() -> int:
     app.setDesktopFileName(_os.environ.get("FLATPAK_ID") or "ingetrazo")
     # Light or dark chrome: follows the desktop by default, live
     # (Preferences ▸ General ▸ Theme pins one). See views/theme.py.
-    from views.theme import apply_theme
+    from views.theme import apply_theme, install_fonts
+    install_fonts()
     apply_theme(app)
     _init_language()
     # Long hints wrap into a box instead of a strip across the window.

@@ -1,0 +1,19 @@
+{
+  "nombre": "Contraste",
+  "idea": "Alto contraste (accesibilidad, P6): casi monocromo, un único acento.",
+  "radio": {"control": 6, "panel": 8},
+  "alto_control": 28,
+  "icono": {"herramienta": 24, "interfaz": 16},
+  "oscuro": {
+    "fondo": "#121212", "superficie": "#1a1a1a", "campo": "#0d0d0d", "borde": "#333333",
+    "texto": "#f2f2f2", "texto_2": "#a3a3a3", "desactivado": "#5c5c5c",
+    "acento": "#f2c200", "sobre_acento": "#121212", "acento_suave": "#3a3208",
+    "peligro": "#ff5f56", "visor": "#242424", "modelo": "#e0e0e0"
+  },
+  "claro": {
+    "fondo": "#f2f2f2", "superficie": "#ffffff", "campo": "#ffffff", "borde": "#cccccc",
+    "texto": "#111111", "texto_2": "#5c5c5c", "desactivado": "#a8a8a8",
+    "acento": "#a67c00", "sobre_acento": "#111111", "acento_suave": "#fbefc0",
+    "peligro": "#c62828", "visor": "#e9e9e9", "modelo": "#333333"
+  }
+}

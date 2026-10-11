@@ -40,6 +40,128 @@ def save_theme(mode: str) -> None:
     QSettings().setValue(_KEY, mode if mode in THEMES else DARK)
 
 
+# ---- theme family: the colours (and shapes) a mode is painted with ----------
+#
+# A theme is a file in resources/themes/ (papel.json, grafito.json,
+# contraste.json — the interface proposal of the community contest, #299):
+# one set of tokens for dark and one for light, plus radii and density. The
+# type face is NOT part of a theme (resources/themes/sistema.json): it is
+# the program's identity, and text lengths in six languages are checked
+# once. "clasico" keeps the palettes below, exactly as they were.
+
+FAMILY_KEY = "general/palette"
+CLASSIC = "clasico"
+DEFAULT_FAMILY = "papel"
+
+
+def _themes_dir():
+    from core.paths import app_root
+    return app_root() / "resources" / "themes"
+
+
+def families() -> list[str]:
+    """Theme files available, plus the classic palettes."""
+    found = sorted(p.stem for p in _themes_dir().glob("*.json")
+                   if p.stem != "sistema")
+    return found + [CLASSIC]
+
+
+def saved_family() -> str:
+    fam = str(QSettings().value(FAMILY_KEY, DEFAULT_FAMILY) or DEFAULT_FAMILY)
+    return fam if fam in families() else DEFAULT_FAMILY
+
+
+def save_family(fam: str) -> None:
+    QSettings().setValue(FAMILY_KEY, fam)
+
+
+def _mix(a: str, b: str, t: float) -> str:
+    ca, cb = QColor(a), QColor(b)
+    return QColor(round(ca.red() + (cb.red() - ca.red()) * t),
+                  round(ca.green() + (cb.green() - ca.green()) * t),
+                  round(ca.blue() + (cb.blue() - ca.blue()) * t)).name()
+
+
+_active: dict = {}      # tokens of the theme in force ({} = classic)
+
+
+def load_tokens(family: str, dark: bool) -> dict:
+    """The theme's tokens for one mode, with the derived ones (hover,
+    pressed) and its shape values, as plain strings for templates."""
+    import json
+    data = json.loads((_themes_dir() / f"{family}.json").read_text("utf-8"))
+    t = dict(data["oscuro" if dark else "claro"])
+    t["hover"] = _mix(t["superficie"], t["texto"], 0.07)
+    t["presionado"] = _mix(t["superficie"], t["texto"], 0.13)
+    t["acento_hover"] = _mix(t["acento"], t["texto"], 0.15)
+    t["muted"] = t["texto_2"]
+    t["r_control"] = str(data["radio"]["control"])
+    t["r_panel"] = str(data["radio"]["panel"])
+    t["alto"] = str(data["alto_control"])
+    sistema = json.loads((_themes_dir() / "sistema.json").read_text("utf-8"))
+    tipo = sistema["tipografia"]
+    t["base"] = str(tipo["base"])
+    t["pequena"] = str(tipo["pequena"])
+    t["peso_titulo"] = str(tipo["peso_titulo"])
+    return t
+
+
+def accent() -> QColor | None:
+    """The theme's accent (icons' endpoints, active geometry); None on the
+    classic palettes, which keep IngeTrazo's orange."""
+    return QColor(_active["acento"]) if _active else None
+
+
+def _palette_from_tokens(t: dict) -> QPalette:
+    p = QPalette()
+    for role, key in ((QPalette.Window, "fondo"), (QPalette.WindowText, "texto"),
+                      (QPalette.Base, "campo"), (QPalette.AlternateBase, "superficie"),
+                      (QPalette.Text, "texto"), (QPalette.Button, "superficie"),
+                      (QPalette.ButtonText, "texto"), (QPalette.Highlight, "acento"),
+                      (QPalette.HighlightedText, "sobre_acento"),
+                      (QPalette.ToolTipBase, "superficie"), (QPalette.ToolTipText, "texto"),
+                      (QPalette.PlaceholderText, "desactivado"), (QPalette.Link, "acento"),
+                      (QPalette.BrightText, "peligro"), (QPalette.Light, "superficie"),
+                      (QPalette.Midlight, "borde"), (QPalette.Mid, "borde"),
+                      (QPalette.Dark, "borde"), (QPalette.Shadow, "fondo")):
+        p.setColor(role, QColor(t[key]))
+    for role in (QPalette.WindowText, QPalette.Text, QPalette.ButtonText,
+                 QPalette.HighlightedText):
+        p.setColor(QPalette.Disabled, role, QColor(t["desactivado"]))
+    return p
+
+
+def _stylesheet(t: dict) -> str:
+    """resources/styles/main.qss with the theme's tokens ($name)."""
+    from string import Template
+    from core.paths import app_root
+    qss = app_root() / "resources" / "styles" / "main.qss"
+    return Template(qss.read_text("utf-8")).safe_substitute(t)
+
+
+def install_fonts() -> None:
+    """The bundled type face (static files, one per weight: Qt does not pick
+    a weight out of a variable font — a SemiBold title came out as a
+    synthetic bold of the Regular)."""
+    from PySide6.QtGui import QFontDatabase
+    from core.paths import app_root
+    for f in (app_root() / "resources" / "fonts").glob("*/*.ttf"):
+        QFontDatabase.addApplicationFont(str(f))
+
+
+def _apply_font(app, t: dict) -> None:
+    import json
+    from PySide6.QtGui import QFont, QFontDatabase
+    tipo = json.loads((_themes_dir() / "sistema.json").read_text("utf-8"))["tipografia"]
+    fams = [f for f in tipo["familias"] if f in QFontDatabase.families()]
+    if not fams:
+        return
+    f = QFont(app.font())
+    f.setFamilies(fams)
+    f.setPixelSize(int(t["base"]))
+    app.setFont(f)
+
+
 def is_dark(mode: str, system_scheme: Qt.ColorScheme) -> bool:
     """Which palette a mode resolves to. The system saying nothing (an old
     desktop, a bare X session) keeps the dark chrome IngeTrazo always had."""
@@ -114,11 +236,21 @@ def light_palette() -> QPalette:
 
 
 def tokens() -> dict[str, str]:
-    """Colours a stylesheet template may name, for the palette in force."""
+    """Colours a stylesheet template may name, for the palette in force:
+    every token of the theme ({texto_2}, {acento}, {campo}…), and {muted}
+    on the classic palettes too."""
+    if _active:
+        return dict(_active)
     app = QGuiApplication.instance()
     dark = (app is None
             or app.palette().color(QPalette.Window).lightness() < 128)
-    return {"muted": "#8a94a0" if dark else "#5a6472"}
+    # The classic palettes name the Measurements box's own original colours
+    # (white box, yellow when typing), so a template written with theme
+    # tokens looks exactly as before here — and never misses a name when
+    # the user switches back to «clásico».
+    return {"muted": "#8a94a0" if dark else "#5a6472",
+            "texto": "#0F141B", "campo": "#FFFFFF", "borde": "#9aa3ad",
+            "acento": "#E0A800", "acento_suave": "#FFF3C4", "r_control": "3"}
 
 
 # ---- stylesheet templates that follow the theme ----------------------------
@@ -213,7 +345,17 @@ def apply_theme(app, mode: str | None = None) -> bool:
                              else Qt.ColorScheme.Light)
     if app.style().name().lower() != "fusion":
         app.setStyle("Fusion")
-    app.setPalette(dark_palette() if dark else light_palette())
+    global _active
+    family = saved_family()
+    if family == CLASSIC:
+        _active = {}
+        app.setPalette(dark_palette() if dark else light_palette())
+        app.setStyleSheet("")
+    else:
+        _active = load_tokens(family, dark)
+        app.setPalette(_palette_from_tokens(_active))
+        _apply_font(app, _active)
+        app.setStyleSheet(_stylesheet(_active))
     _restyle()
     _repolish(app)
     _redraw_icons(app)

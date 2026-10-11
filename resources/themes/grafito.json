@@ -1,0 +1,19 @@
+{
+  "nombre": "Grafito",
+  "idea": "Neutro frío, acento azul: para quien prefiere lo de siempre.",
+  "radio": {"control": 4, "panel": 6},
+  "alto_control": 26,
+  "icono": {"herramienta": 24, "interfaz": 16},
+  "oscuro": {
+    "fondo": "#1f2023", "superficie": "#26282c", "campo": "#1b1c1f", "borde": "#393c42",
+    "texto": "#e4e6ea", "texto_2": "#9aa1ab", "desactivado": "#5e636b",
+    "acento": "#4f8cff", "sobre_acento": "#0d1420", "acento_suave": "#2a3a57",
+    "peligro": "#ff6b5e", "visor": "#2e3035", "modelo": "#c9ccd2"
+  },
+  "claro": {
+    "fondo": "#eceef1", "superficie": "#f7f8fa", "campo": "#ffffff", "borde": "#d3d7dd",
+    "texto": "#1d2026", "texto_2": "#5b636e", "desactivado": "#a6acb4",
+    "acento": "#2f6fe0", "sobre_acento": "#ffffff", "acento_suave": "#dbe7fc",
+    "peligro": "#c9372c", "visor": "#e4e6e9", "modelo": "#4a4f57"
+  }
+}

@@ -83,6 +83,22 @@ class PreferencesDialog(QDialog):
             "view keeps its own style. Applies at once."))
         form.addRow(tr("Theme:"), self._theme)
 
+        # The colours the mode is painted with (resources/themes/): Papel,
+        # Grafito, Contraste (high contrast), or the classic palettes.
+        from views.theme import CLASSIC, families, saved_family
+        self._family = QComboBox()
+        names = {"papel": tr("Paper"), "grafito": tr("Graphite"),
+                 "contraste": tr("High contrast"), CLASSIC: tr("Classic")}
+        for fam in families():
+            self._family.addItem(names.get(fam, fam.capitalize()), fam)
+        self._family.setCurrentIndex(max(0, self._family.findData(
+            saved_family())))
+        self._family.setToolTip(tr(
+            "Colour theme of the interface. «High contrast» is meant for "
+            "low vision and bright rooms; «Classic» keeps the original "
+            "look. Applies at once."))
+        form.addRow(tr("Colours:"), self._family)
+
         self._rest = QComboBox()
         for key, label in _REST_MODES:
             self._rest.addItem(tr(label), key)
@@ -381,10 +397,13 @@ class PreferencesDialog(QDialog):
                     tr("Restart IngeTrazo to apply the new language."))
 
         # Theme: applies at once (a no-op re-apply is cheap).
-        from views.theme import apply_theme, save_theme, saved_theme
+        from views.theme import (apply_theme, save_family, save_theme,
+                                 saved_family, saved_theme)
         theme = self._theme.currentData()
-        if theme != saved_theme():
+        family = self._family.currentData()
+        if theme != saved_theme() or family != saved_family():
             save_theme(theme)
+            save_family(family)
             from PySide6.QtWidgets import QApplication
             apply_theme(QApplication.instance(), theme)
 

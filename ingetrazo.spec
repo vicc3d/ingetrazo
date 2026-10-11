@@ -36,6 +36,11 @@ datas = [
     ('resources/icons/mimetypes/*.ico', 'resources/icons/mimetypes'),
     ('resources/mime/*.xml',       'resources/mime'),
     ('resources/colors/*.json',    'resources/colors'),
+    # Themes (tokens) and the stylesheet they fill, plus the bundled type
+    # face — the interface proposal of the community contest (#299).
+    ('resources/themes/*.json',    'resources/themes'),
+    ('resources/styles/*.qss',     'resources/styles'),
+    ('resources/fonts/IBMPlexSans', 'resources/fonts/IBMPlexSans'),
     ('resources/textures/*.png',   'resources/textures'),
     ('resources/textures/library.json', 'resources/textures'),
     # Factory window layout (Marco's toolbar arrangement, harvested

@@ -61,7 +61,10 @@ def _canvas():
 
 
 def _accent() -> QColor:
-    return QColor(243, 115, 41)   # IngeTrazo orange, for endpoint dots / handles
+    """The theme's accent (views/theme.py); IngeTrazo's orange on the
+    classic palettes. Endpoint dots / handles."""
+    from views.theme import accent
+    return accent() or QColor(243, 115, 41)
 
 
 # ---- Per-tool drawings ---------------------------------------------------------

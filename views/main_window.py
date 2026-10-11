@@ -2195,7 +2195,7 @@ class MainWindow(QMainWindow):
         self._vcb_value = QLabel("")
         self._vcb_value.setMinimumWidth(130)
         self._vcb_value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self._vcb_value.setStyleSheet(self._VCB_IDLE_STYLE)
+        self._vcb_style(False)
         bar.addPermanentWidget(self._vcb_name)
         bar.addPermanentWidget(self._vcb_value)
 
@@ -2216,14 +2216,17 @@ class MainWindow(QMainWindow):
         self.viewport.coordinateChanged.connect(
             lambda text: self._queue_status_text("coordinate", text))
 
-    _VCB_IDLE_STYLE = (
-        "color:#0F141B; background:#FFFFFF; border:1px solid #9aa3ad;"
-        "border-radius:3px; padding:2px 8px;"
-    )
-    _VCB_ACTIVE_STYLE = (
-        "color:#0F141B; background:#FFF3C4; border:1px solid #E0A800;"
-        "border-radius:3px; padding:2px 8px;"
-    )
+    # The Measurements box follows the theme ({campo}, {acento}…). The
+    # classic palettes name its original colours (white box, yellow while
+    # typing — see theme.tokens), so it looks as it always did there.
+    _VCB_IDLE_TOKENS = ("color:{texto}; background:{campo}; border:1px solid {borde};"
+                        "border-radius:{r_control}px; padding:2px 8px;")
+    _VCB_ACTIVE_TOKENS = ("color:{texto}; background:{acento_suave}; border:1px solid {acento};"
+                          "border-radius:{r_control}px; padding:2px 8px;")
+
+    def _vcb_style(self, active: bool) -> None:
+        theme_style(self._vcb_value,
+                    self._VCB_ACTIVE_TOKENS if active else self._VCB_IDLE_TOKENS)
 
     def _on_value_buffer(self, text: str) -> None:
         self._vcb_buffer = text
@@ -2313,10 +2316,10 @@ class MainWindow(QMainWindow):
         self._vcb_name.setText(tr(caption))
         if self._vcb_buffer:
             self._vcb_value.setText(f"{self._vcb_buffer}")
-            self._vcb_value.setStyleSheet(self._VCB_ACTIVE_STYLE)
+            self._vcb_style(True)
         else:
             self._vcb_value.setText(self._vcb_live)
-            self._vcb_value.setStyleSheet(self._VCB_IDLE_STYLE)
+            self._vcb_style(False)
 
     # ---- Tool routing -------------------------------------------------------
     def _activate_tool(self, key: str) -> None:

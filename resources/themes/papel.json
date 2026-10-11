@@ -1,0 +1,19 @@
+{
+  "nombre": "Papel",
+  "idea": "Tema de fábrica. Neutros cálidos de papel de calco, acento naranja de rotulador, esquinas casi rectas.",
+  "radio": {"control": 2, "panel": 3},
+  "alto_control": 24,
+  "icono": {"herramienta": 24, "interfaz": 16},
+  "oscuro": {
+    "fondo": "#22201d", "superficie": "#2a2724", "campo": "#1c1a18", "borde": "#3f3a34",
+    "texto": "#ece6dd", "texto_2": "#a89f93", "desactivado": "#6a635a",
+    "acento": "#e8833a", "sobre_acento": "#1c1a18", "acento_suave": "#4a3324",
+    "peligro": "#ff5c8a", "visor": "#302d29", "modelo": "#d8d0c4"
+  },
+  "claro": {
+    "fondo": "#ebe6dd", "superficie": "#f6f2ea", "campo": "#fffdf8", "borde": "#d6cec1",
+    "texto": "#2a2520", "texto_2": "#6e655a", "desactivado": "#b0a798",
+    "acento": "#b5501c", "sobre_acento": "#ffffff", "acento_suave": "#f6dcc8",
+    "peligro": "#b3124e", "visor": "#e6e0d5", "modelo": "#4d453c"
+  }
+}

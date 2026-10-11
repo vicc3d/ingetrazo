@@ -1,0 +1,12 @@
+{
+  "_nota": "Lo que no cambia con el tema: la tipografía es parte de la identidad (propuesta del concurso, #299).",
+  "tipografia": {
+    "familias": [
+      "IBM Plex Sans",
+      "Noto Sans"
+    ],
+    "base": 13,
+    "pequena": 11,
+    "peso_titulo": 600
+  }
+}

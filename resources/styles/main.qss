@@ -1,2 +1,84 @@
-/* IngeTrazo global stylesheet (Qt Style Sheets). */
-/* Tokens, palette and component styles will land here. */
+/* IngeTrazo global stylesheet (Qt Style Sheets).
+
+   A template: views/theme.py fills $name from the theme in force
+   (resources/themes/*.json). On the classic palettes it is not applied.
+
+   Tokens — colours: $fondo (bars) · $superficie (panels, menus) · $campo
+   (inside fields) · $borde · $texto / $texto_2 / $desactivado · $acento
+   (ONLY what the tool does, the primary action, focus, selection) ·
+   $sobre_acento · $acento_suave (selected / active background) · $peligro ·
+   derived: $hover · $presionado · $acento_hover.
+   Shapes: $r_control · $r_panel · $alto · $base · $pequena · $peso_titulo.
+
+   No shadows, no transparency, no gradients (ESTRATEGIA §6 of the proposal):
+   hierarchy comes from contrast, weight and space. */
+
+QToolTip { background: $superficie; color: $texto; border: 1px solid $borde; padding: 4px 6px; }
+
+/* menus */
+QMenuBar { background: $fondo; color: $texto_2; }
+QMenuBar::item { background: transparent; padding: 4px 8px; border-radius: ${r_control}px; }
+QMenuBar::item:selected, QMenuBar::item:pressed { background: $hover; color: $texto; }
+QMenu { background: $superficie; color: $texto; border: 1px solid $borde; padding: 4px; }
+QMenu::item { padding: 5px 28px 5px 12px; border-radius: ${r_control}px; }
+QMenu::item:selected { background: $acento_suave; color: $texto; }
+QMenu::item:disabled { color: $desactivado; }
+QMenu::separator { height: 1px; background: $borde; margin: 4px 8px; }
+
+/* toolbars and their buttons */
+QToolBar { background: $fondo; border: none; spacing: 2px; padding: 3px; }
+QToolBar::separator { background: $borde; width: 1px; height: 1px; margin: 4px; }
+QToolBar QToolButton { background: transparent; border: none; border-radius: ${r_control}px; padding: 4px; }
+QToolBar QToolButton:hover { background: $hover; }
+QToolBar QToolButton:pressed { background: $presionado; }
+QToolBar QToolButton:checked { background: $acento_suave; }
+QMainWindow::separator { background: $borde; width: 1px; height: 1px; }
+QMainWindow::separator:hover { background: $acento; }
+
+/* panels (the tray) */
+QDockWidget { color: $texto; }
+QDockWidget::title { background: $fondo; padding: 6px 8px; border-bottom: 1px solid $borde; }
+QTabBar::tab { background: transparent; color: $texto_2; border: none;
+    border-bottom: 2px solid transparent; padding: 6px 10px 5px 10px; }
+QTabBar::tab:hover { color: $texto; }
+QTabBar::tab:selected { color: $texto; border-bottom: 2px solid $texto; font-weight: $peso_titulo; }
+QTabWidget::pane { border: none; border-top: 1px solid $borde; }
+
+/* buttons: secondary by default; the primary one is the exception */
+QPushButton { background: transparent; color: $texto; border: 1px solid $borde;
+    border-radius: ${r_control}px; padding: 3px 12px; }
+QPushButton:hover { background: $hover; }
+QPushButton:pressed { background: $presionado; }
+QPushButton:default { background: $acento; color: $sobre_acento; border: 1px solid $acento; font-weight: $peso_titulo; }
+QPushButton:default:hover { background: $acento_hover; border-color: $acento_hover; }
+QPushButton:disabled { color: $desactivado; border-color: $borde; }
+
+/* fields */
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QPlainTextEdit, QTextEdit {
+    background: $campo; color: $texto; border: 1px solid $borde; border-radius: ${r_control}px;
+    selection-background-color: $acento; selection-color: $sobre_acento; }
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { padding: 2px 6px; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus,
+QPlainTextEdit:focus, QTextEdit:focus { border: 1px solid $acento; }
+QComboBox QAbstractItemView { background: $superficie; color: $texto; border: 1px solid $borde;
+    selection-background-color: $acento_suave; selection-color: $texto; outline: 0; }
+
+/* lists and tables (layers, scenes, library) */
+QTreeView, QListView, QTableView { background: $campo; color: $texto; border: 1px solid $borde;
+    border-radius: ${r_control}px; alternate-background-color: $superficie; outline: 0; }
+QTreeView::item:hover, QListView::item:hover, QTableView::item:hover { background: $hover; }
+QTreeView::item:selected, QListView::item:selected, QTableView::item:selected { background: $acento_suave; color: $texto; }
+QHeaderView::section { background: $superficie; color: $texto_2; border: none;
+    border-bottom: 1px solid $borde; padding: 4px 6px; }
+
+/* status bar */
+QStatusBar { background: $fondo; color: $texto_2; border-top: 1px solid $borde; }
+QStatusBar::item { border: none; }
+
+/* scroll bars: thin, no arrows */
+QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 0; }
+QScrollBar::handle { background: $borde; border-radius: 4px; min-height: 24px; min-width: 24px; margin: 2px; }
+QScrollBar::handle:hover { background: $desactivado; }
+QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
