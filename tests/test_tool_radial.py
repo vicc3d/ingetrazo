@@ -155,3 +155,41 @@ def test_holding_the_right_button_opens_the_radial_instead(window, monkeypatch):
     vp._ctx_hold()                                    # the hold time has passed
     assert window._context_radial.is_open and not opened
     window._context_radial.close_menu()
+
+
+# ---- Window ▸ Ctrl+1 / 2 / 3: how the tools are reached ------------------------
+
+from PySide6.QtWidgets import QToolBar  # noqa: E402
+
+
+def _shown(win):
+    return {tb.objectName() for tb in win.findChildren(QToolBar) if tb.isVisibleTo(win)}
+
+
+def test_immersive_hides_the_toolbars_and_brings_the_same_back(window):
+    before = _shown(window)
+    assert before, "the factory layout shows toolbars"
+    window._set_tool_layout("immersive", announce=False)
+    assert not _shown(window)
+    assert window.menuBar().isVisibleTo(window)          # not the clean screen
+    assert window._tool_radial.active
+    window._set_tool_layout("both", announce=False)
+    assert _shown(window) == before
+
+
+def test_toolbars_only_switches_the_radials_off(window):
+    vp = window.viewport
+    window._set_tool_layout("toolbar", announce=False)
+    _key(vp, QEvent.KeyPress)
+    assert not window._tool_radial.is_open
+    assert not vp._ctx_press(QMouseEvent(QEvent.MouseButtonPress, QPointF(10, 10), QPointF(10, 10),
+                                         Qt.RightButton, Qt.RightButton, Qt.NoModifier))
+    window._set_tool_layout("both", announce=False)
+    _key(vp, QEvent.KeyPress)
+    assert window._tool_radial.is_open
+    window._tool_radial.close_menu()
+
+
+def test_the_three_shortcuts_are_on_the_window(window):
+    keys = {m: a.shortcut().toString() for m, a in window._tool_layout_actions.items()}
+    assert keys == {"both": "Ctrl+1", "toolbar": "Ctrl+2", "immersive": "Ctrl+3"}

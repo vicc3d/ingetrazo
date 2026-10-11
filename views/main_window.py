@@ -281,6 +281,7 @@ class MainWindow(QMainWindow):
             self.restoreState(state)
         self._show_default_trays(st)
         self._place_new_toolbars(st)
+        self._restore_tool_layout(st)
         # Packed on the first show (see showEvent): the toolbars have no
         # geometry to read their order from until the window is laid out.
         self._toolbars_packed = False
@@ -1315,6 +1316,33 @@ class MainWindow(QMainWindow):
         # away and comes back; the strip at the right edge stays.
         window_menu.addAction(self._act_sidebar)
 
+        # How the tools are reached (the contest proposal, #299): toolbar
+        # and radial (factory), toolbar only (the radials off), or immersive
+        # (no toolbars: hold V for the tools, the right button for actions).
+        window_menu.addSeparator()
+        self._tool_layout_actions = {}
+        layout_group = QActionGroup(self)
+        layout_group.setExclusive(True)
+        for mode, label, keys, tip in (
+                ("both", tr("Toolbars and radial"), "Ctrl+1",
+                 tr("Toolbars, plus the radials: hold V for the tools, hold "
+                    "the right button for actions on the selection.")),
+                ("toolbar", tr("Toolbars only"), "Ctrl+2",
+                 tr("Toolbars only; V and the right button work as before.")),
+                ("immersive", tr("Immersive (radial only)"), "Ctrl+3",
+                 tr("No toolbars: the whole window for the model. Hold V for "
+                    "the tools, hold the right button for actions."))):
+            act = QAction(label, self)
+            act.setCheckable(True)
+            act.setShortcut(QKeySequence(keys))
+            act.setStatusTip(tip)
+            act.triggered.connect(lambda _c=False, m=mode: self._set_tool_layout(m))
+            layout_group.addAction(act)
+            self.addAction(act)          # answers with the menu bar hidden too
+            window_menu.addAction(act)
+            self._tool_layout_actions[mode] = act
+        self._tool_layout_actions[getattr(self, "_tool_layout", "both")].setChecked(True)
+
         window_menu.addSeparator()
         prefs_action = QAction(tr("Preferences…"), self)
         prefs_action.setStatusTip(tr(
@@ -1608,6 +1636,74 @@ class MainWindow(QMainWindow):
                                   for a, k in self._icon_actions]
             from PySide6.QtCore import QTimer
             QTimer.singleShot(0, self._place_sidebar_handle)   # after the relayout
+
+    # ---- Tool layout: toolbars + radial / toolbars only / immersive -------
+    _TOOL_LAYOUTS = ("both", "toolbar", "immersive")
+
+    def _set_tool_layout(self, mode: str, announce: bool = True) -> None:
+        """Window ▸ Ctrl+1 / 2 / 3. Immersive hides the toolbars that were
+        showing (and remembers which, ui/immersive_shown, so leaving it —
+        even after a restart — brings back exactly those); the menu bar,
+        the trays and the status bar stay. Toolbars only switches the
+        radials off."""
+        if mode not in self._TOOL_LAYOUTS:
+            mode = "both"
+        st = QSettings()
+        prev = getattr(self, "_tool_layout", "both")
+        if mode == "immersive" and prev != "immersive":
+            shown = [tb.objectName() for tb in self.findChildren(QToolBar)
+                     if tb.isVisibleTo(self)]
+            st.setValue("ui/immersive_shown", shown)
+            for tb in self.findChildren(QToolBar):
+                tb.hide()
+        elif prev == "immersive" and mode != "immersive":
+            names = st.value("ui/immersive_shown")
+            if isinstance(names, str):
+                names = [names]
+            if not names:
+                names = [tb.objectName() for tb in self.toolbars.values()]
+            for tb in self.findChildren(QToolBar):
+                if tb.objectName() in names:
+                    tb.show()
+        self._tool_layout = mode
+        st.setValue("ui/tool_layout", mode)
+        for radial in (getattr(self, "_tool_radial", None),
+                       getattr(self, "_context_radial", None)):
+            if radial is not None:
+                radial.active = mode != "toolbar"
+                radial.close_menu()
+        act = getattr(self, "_tool_layout_actions", {}).get(mode)
+        if act is not None and not act.isChecked():
+            act.setChecked(True)
+        if announce:
+            self.viewport.flash_status({
+                "both": tr("Toolbars and radial: hold V for the tools, hold "
+                           "the right button for actions."),
+                "toolbar": tr("Toolbars only: the radials are off "
+                              "(Ctrl+1 turns them back on)."),
+                "immersive": tr("Immersive: hold V for the tools, hold the "
+                                "right button for actions (Ctrl+1: toolbars "
+                                "back)."),
+            }[mode], 6000)
+
+    def _restore_tool_layout(self, st) -> None:
+        """At startup: the saved layout state already hid the toolbars if
+        the last session ended immersive — just take the mode back, without
+        overwriting the list of toolbars to bring back."""
+        mode = str(st.value("ui/tool_layout", "both") or "both")
+        if mode not in self._TOOL_LAYOUTS:
+            mode = "both"
+        self._tool_layout = mode
+        if mode == "immersive":
+            for tb in self.findChildren(QToolBar):
+                tb.hide()
+        for radial in (getattr(self, "_tool_radial", None),
+                       getattr(self, "_context_radial", None)):
+            if radial is not None:
+                radial.active = mode != "toolbar"
+        act = getattr(self, "_tool_layout_actions", {}).get(mode)
+        if act is not None:
+            act.setChecked(True)
 
     def _toggle_clean_screen(self, on: bool) -> None:
         """AutoCAD's Ctrl+0: fold away every toolbar, dock and bar so only

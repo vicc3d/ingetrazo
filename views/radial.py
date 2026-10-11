@@ -64,6 +64,9 @@ class RadialMenu(QWidget):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.NoFocus)
         self.hide()
+        # Off in «Toolbar only» (Window ▸ Ctrl+2): the viewport then never
+        # opens it, and the right button is a plain right-click again.
+        self.active = True
         self._centre = QPoint()
         self._mouse = QPoint()
         self._pressed_at = QPoint()

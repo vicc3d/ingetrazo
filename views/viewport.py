@@ -10848,7 +10848,8 @@ class Viewport(QOpenGLWidget):
     _CTX_HOLD_MS = 280
 
     def _ctx_press(self, ev) -> bool:
-        if getattr(self.window(), "_context_radial", None) is None:
+        radial = getattr(self.window(), "_context_radial", None)
+        if radial is None or not radial.active:
             return False
         hook = getattr(self.active_tool, "context_menu", None)
         if callable(hook):
@@ -11609,7 +11610,7 @@ class Viewport(QOpenGLWidget):
                 return
             if (ev.key() == Qt.Key_V and not ev.isAutoRepeat()
                     and not (ev.modifiers() & ~Qt.KeypadModifier)
-                    and not radial.is_open):
+                    and radial.active and not radial.is_open):
                 from PySide6.QtGui import QCursor
                 radial.open_at(self.mapFromGlobal(QCursor.pos()))
                 return

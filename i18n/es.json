@@ -2471,5 +2471,14 @@
  "Erase the selection.": "Borra la selección.",
  "Hide the selection; Unhide All brings it back.": "Oculta la selección; Mostrar todo la recupera.",
  "Make one group of the selection.": "Hace un grupo con la selección.",
- "Turn the selected faces the other way round.": "Da la vuelta a las caras seleccionadas."
+ "Turn the selected faces the other way round.": "Da la vuelta a las caras seleccionadas.",
+ "Toolbars and radial": "Barras y radial",
+ "Toolbars only": "Solo barras",
+ "Immersive (radial only)": "Inmersivo (solo radial)",
+ "Toolbars, plus the radials: hold V for the tools, hold the right button for actions on the selection.": "Barras de herramientas y, además, los radiales: mantén V para las herramientas y el botón derecho para las acciones sobre la selección.",
+ "Toolbars only; V and the right button work as before.": "Solo barras de herramientas; la V y el botón derecho funcionan como siempre.",
+ "No toolbars: the whole window for the model. Hold V for the tools, hold the right button for actions.": "Sin barras de herramientas: toda la ventana para el modelo. Mantén V para las herramientas y el botón derecho para las acciones.",
+ "Toolbars and radial: hold V for the tools, hold the right button for actions.": "Barras y radial: mantén V para las herramientas y el botón derecho para las acciones.",
+ "Toolbars only: the radials are off (Ctrl+1 turns them back on).": "Solo barras: los radiales están apagados (Ctrl+1 los vuelve a encender).",
+ "Immersive: hold V for the tools, hold the right button for actions (Ctrl+1: toolbars back).": "Inmersivo: mantén V para las herramientas y el botón derecho para las acciones (Ctrl+1: vuelven las barras)."
 }
