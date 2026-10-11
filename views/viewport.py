@@ -11530,6 +11530,21 @@ class Viewport(QOpenGLWidget):
             if self.active_tool.on_key(self, ev.key(), ev.modifiers()):
                 return
 
+        # 2a. V: the tool radial (views/radial.py) — after the typed value
+        #     and the active tool had their say, so a «v» typed into 3D Text
+        #     stays a letter.
+        radial = getattr(self.window(), "_tool_radial", None)
+        if radial is not None:
+            if radial.is_open and ev.key() == Qt.Key_Escape:
+                radial.close_menu()
+                return
+            if (ev.key() == Qt.Key_V and not ev.isAutoRepeat()
+                    and not (ev.modifiers() & ~Qt.KeypadModifier)
+                    and not radial.is_open):
+                from PySide6.QtGui import QCursor
+                radial.open_at(self.mapFromGlobal(QCursor.pos()))
+                return
+
         # 2b. Delete in any other tool (Paint, Push/Pull, Offset…): with the
         #     tool idle, erase the selection or — nothing selected — the edge
         #     or face highlighted under the cursor. Mid-operation it would
@@ -11886,6 +11901,11 @@ class Viewport(QOpenGLWidget):
             self._apply_tool_cursor()
 
     def keyReleaseEvent(self, ev) -> None:
+        radial = getattr(self.window(), "_tool_radial", None)
+        if (radial is not None and radial.is_open and ev.key() == Qt.Key_V
+                and not ev.isAutoRepeat()):
+            radial.key_released()
+            return
         release = getattr(self.active_tool, "on_key_release", None)
         if callable(release):
             if ev.isAutoRepeat() and self._tool_claims_key(ev):

@@ -253,6 +253,9 @@ class MainWindow(QMainWindow):
 
         self._extension_docks: list = []   # side panels added by plugins
         self._build_toolbar()
+        # Hold V over the model: the tool radial (views/radial.py).
+        from views.radial import ToolRadial
+        self._tool_radial = ToolRadial(self.viewport, self)
         self._build_tray()
         self._build_menubar()
         self._build_statusbar()
