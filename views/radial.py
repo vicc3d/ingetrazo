@@ -1,29 +1,33 @@
-"""Tool radial: hold V, point, release — the tool is chosen by direction.
+"""Radial menus: point, release — the command is chosen by direction.
 
 Felipe Silva's proposal in the interface contest (#299), built into the
 contest's interface proposal: eight sectors around the pointer, the one
-pointed at lights up, and its name and one line of description show under
-the centre. Muscle memory does the rest: the same direction is always the
-same tool.
+pointed at lights up, and its name and one line of description show below.
+Muscle memory does the rest: the same direction is always the same command.
 
-- Hold V, move toward a sector, release: that tool. Release on the centre
-  (or Esc): nothing.
-- Tap V (quick, without moving): the radial stays open until a click on a
-  sector, for whoever would rather not hold the key.
-- Fixed anchors: N = Select and S = Search (F3), so there is always a way
-  out (03-menu-radial.md of the proposal).
-- Nothing moves while it is open (sectors and labels stay put: a direction
-  that has been learned must not become a moving target) and nothing is
-  decorative: no shadow, no transparency, no animation.
+Two of them, one drawing (RadialMenu):
 
-The sectors fire the very same QActions as the toolbar buttons, so names,
-translations, icons and the tool switch are the program's own.
+- ToolRadial — hold V over the model, point, release: that tool. A quick
+  tap of V leaves it open until a click. Fixed anchors: N = Select,
+  S = Search (F3), so there is always a way out.
+- ContextRadial — HOLD the right button (a short right-click still opens
+  the usual menu, so nobody loses what they know), point, release: an
+  action on the selection. Built from the right-click menu's own handlers
+  (MainWindow.context_radial_items); S = Delete and NW = Hide whenever
+  there is a selection.
+
+Release on the centre (or Esc): nothing. Nothing moves while it is open
+(a learned direction must not become a moving target) and nothing is
+decorative: no shadow, no transparency, no animation. Layout and content:
+03-menu-radial.md of the proposal.
 """
 
 from __future__ import annotations
 
 import math
 import time
+from dataclasses import dataclass
+from typing import Callable
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
@@ -40,12 +44,23 @@ _PILL_H = 30
 _TAP_S = 0.25           # a press shorter than this, without moving, is a tap
 
 
-class ToolRadial(QWidget):
-    def __init__(self, viewport, window) -> None:
+@dataclass
+class RadialItem:
+    label: str
+    run: Callable[[], None]
+    description: str = ""
+    icon_key: str = ""          # views.icons.tool_icon key; "" = text only
+    enabled: bool = True
+
+
+class RadialMenu(QWidget):
+    """Eight sectors around a centre, clockwise from N. ``items`` holds a
+    RadialItem or None (an empty sector) for each."""
+
+    def __init__(self, viewport) -> None:
         super().__init__(viewport)
         self._viewport = viewport
-        self._window = window
-        self.sectors = list(MODEL_SECTORS)
+        self.items: list = [None] * 8
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.NoFocus)
         self.hide()
@@ -55,53 +70,18 @@ class ToolRadial(QWidget):
         self._opened_at = 0.0
         self._sticky = False
 
-    # ---- what each sector is ------------------------------------------------
-    def _action(self, key):
-        if key == "search":
-            return None
-        return getattr(self._window, "_tool_actions", {}).get(key)
-
-    def _label(self, key) -> str:
-        if key == "search":
-            from core.i18n import tr
-            return tr("Search") + " (F3)"
-        act = self._action(key)
-        return act.text().replace("&", "") if act is not None else key
-
-    def _description(self, key) -> str:
-        if key == "search":
-            from core.i18n import tr
-            return tr("Find any command by its name")
-        act = self._action(key)
-        return act.statusTip() if act is not None else ""
-
-    def _icon(self, key):
-        from views.icons import tool_icon
-        icon = tool_icon("search" if key == "search" else key)
-        if icon.isNull() and key == "search":
-            icon = tool_icon("zoom")
-        return icon
-
-    def _run(self, key) -> None:
-        if key == "search":
-            self._window._on_command_search()
-            return
-        act = self._action(key)
-        if act is not None and act.isEnabled():
-            act.trigger()
-
     # ---- open / close ---------------------------------------------------------
     @property
     def is_open(self) -> bool:
         return self.isVisible()
 
-    def open_at(self, pos: QPoint) -> None:
+    def _open(self, pos: QPoint) -> None:
         r = self._viewport.rect()
         mx, my = _RX + 90, _RY + _PILL_H        # keep every pill on screen
         cx = min(max(pos.x(), mx), max(mx, r.width() - mx))
         cy = min(max(pos.y(), my), max(my, r.height() - my - 60))   # room for the description
         self._centre = QPoint(cx, cy)      # moved inward near the edges
-        self._mouse = pos
+        self._mouse = QPoint(pos)
         self._pressed_at = QPoint(pos)     # a tap is measured from HERE
         self._opened_at = time.monotonic()
         self._sticky = False
@@ -116,20 +96,12 @@ class ToolRadial(QWidget):
             self.releaseMouse()
             self.hide()
 
-    def key_released(self) -> None:
-        """V went up: a tap leaves the radial open; a hold picks or cancels."""
-        moved = (self._mouse - self._pressed_at).manhattanLength()
-        if time.monotonic() - self._opened_at < _TAP_S and moved < 8:
-            self._sticky = True
-            self.update()
-            return
-        self._choose()
-
     def _choose(self) -> None:
         i = self._sector()
         self.close_menu()
-        if i is not None and self.sectors[i]:
-            self._run(self.sectors[i])
+        item = self.items[i] if i is not None else None
+        if item is not None and item.enabled:
+            item.run()
 
     # ---- geometry -------------------------------------------------------------
     def _sector(self):
@@ -156,12 +128,16 @@ class ToolRadial(QWidget):
             self.close_menu()
 
     # ---- painting ---------------------------------------------------------------
+    def _hint(self) -> str:
+        return ""
+
     def _colours(self) -> dict:
         from views.theme import tokens
         t = tokens()
         if "superficie" in t:
             return {k: QColor(t[k]) for k in
-                    ("superficie", "borde", "texto", "texto_2", "acento", "acento_suave")}
+                    ("superficie", "borde", "texto", "texto_2", "desactivado",
+                     "acento", "acento_suave")}
         pal = self.palette()      # classic palettes: the palette's own roles
         hi = pal.highlight().color()
         soft = QColor(pal.window().color())
@@ -169,14 +145,17 @@ class ToolRadial(QWidget):
                       (soft.blue() + hi.blue()) // 2)
         return {"superficie": pal.window().color(), "borde": pal.mid().color(),
                 "texto": pal.windowText().color(), "texto_2": pal.placeholderText().color(),
+                "desactivado": pal.placeholderText().color(),
                 "acento": QColor(243, 115, 41), "acento_suave": soft}
 
     def paintEvent(self, _ev) -> None:
+        from views.icons import tool_icon
         c = self._colours()
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         o = QPointF(self._centre)
         hot = self._sector()
+        hot_item = self.items[hot] if hot is not None else None
         # centre ring, and the direction pointed at as a short accent arc
         p.setPen(QPen(c["borde"], 1))
         p.setBrush(c["superficie"])
@@ -193,38 +172,35 @@ class ToolRadial(QWidget):
             radius = int(tokens().get("r_control", 3)) + 2
         except (TypeError, ValueError):
             pass
-        for i, key in enumerate(self.sectors):
-            if not key:
+        for i, item in enumerate(self.items):
+            if item is None:
                 continue
-            name = self._label(key)
-            w = fm.horizontalAdvance(name) + 16 + 8 + 16
+            icon = tool_icon(item.icon_key) if item.icon_key else None
+            has_icon = icon is not None and not icon.isNull()
+            pad = 30 if has_icon else 12
+            w = fm.horizontalAdvance(item.label) + pad + 12
             pc = self._pill_centre(i)
             r = QRectF(pc.x() - w / 2, pc.y() - _PILL_H / 2, w, _PILL_H)
-            on = i == hot
+            on = i == hot and item.enabled
             p.setPen(QPen(c["acento"] if on else c["borde"], 1))
             p.setBrush(c["acento_suave"] if on else c["superficie"])
             p.drawRoundedRect(r, radius, radius)
-            icon = self._icon(key)
-            if not icon.isNull():
+            if has_icon:
                 icon.paint(p, int(r.x() + 8), int(r.y() + (_PILL_H - 16) / 2), 16, 16)
-            p.setPen(c["texto"])
-            p.drawText(QRectF(r.x() + 30, r.y(), w - 34, _PILL_H), Qt.AlignVCenter, name)
+            p.setPen(c["texto"] if item.enabled else c["desactivado"])
+            p.drawText(QRectF(r.x() + pad, r.y(), w - pad - 4, _PILL_H), Qt.AlignVCenter, item.label)
         # what the pointed sector is (Felipe's «Move — Move selected
         # entities»), or how to use it while nothing is pointed at
-        if hot is not None and self.sectors[hot]:
-            title, line = self._label(self.sectors[hot]), self._description(self.sectors[hot])
+        if hot_item is not None:
+            title, line = hot_item.label, hot_item.description
         else:
-            from core.i18n import tr
-            title = ""
-            line = (tr("Click a tool, or Esc") if self._sticky
-                    else tr("Point at a tool and release V"))
+            title, line = "", self._hint()
         # below the whole radial (under the S pill): right under the centre
         # it covered the SW and SE pills
         y = o.y() + _RY + _PILL_H / 2 + 10
         bold = QFont(self.font())
         bold.setBold(True)
-        texts = [(bold, title, c["texto"]), (self.font(), line, c["texto_2"])]
-        texts = [t for t in texts if t[1]]
+        texts = [t for t in ((bold, title, c["texto"]), (self.font(), line, c["texto_2"])) if t[1]]
         if texts:
             widths = [QFontMetrics(f).horizontalAdvance(s) for f, s, _ in texts]
             bw = max(widths) + 20
@@ -241,3 +217,70 @@ class ToolRadial(QWidget):
                 p.drawText(QRectF(box.x(), ty, bw, h), Qt.AlignHCenter | Qt.AlignVCenter, s)
                 ty += h
         p.end()
+
+
+class ToolRadial(RadialMenu):
+    """Hold V: the tools. The sectors fire the toolbar's own QActions, so
+    names, translations, icons and the tool switch are the program's."""
+
+    def __init__(self, viewport, window) -> None:
+        super().__init__(viewport)
+        self._window = window
+        self.sectors = list(MODEL_SECTORS)
+
+    def _item(self, key):
+        from core.i18n import tr
+        if not key:
+            return None
+        if key == "search":
+            from views.icons import tool_icon
+            icon = "search" if not tool_icon("search").isNull() else "zoom"
+            return RadialItem(tr("Search") + " (F3)", self._window._on_command_search,
+                              tr("Find any command by its name"), icon)
+        act = getattr(self._window, "_tool_actions", {}).get(key)
+        if act is None:
+            return None
+        return RadialItem(act.text().replace("&", ""), act.trigger, act.statusTip(),
+                          key, act.isEnabled())
+
+    def open_at(self, pos: QPoint) -> None:
+        self.items = [self._item(k) for k in self.sectors]
+        self._open(pos)
+
+    def key_released(self) -> None:
+        """V went up: a tap leaves the radial open; a hold picks or cancels."""
+        moved = (self._mouse - self._pressed_at).manhattanLength()
+        if time.monotonic() - self._opened_at < _TAP_S and moved < 8:
+            self._sticky = True
+            self.update()
+            return
+        self._choose()
+
+    def _hint(self) -> str:
+        from core.i18n import tr
+        return (tr("Click a tool, or Esc") if self._sticky
+                else tr("Point at a tool and release V"))
+
+
+class ContextRadial(RadialMenu):
+    """Hold the right button: actions on the selection. Opened by the
+    viewport once the button has been held (a short click keeps the usual
+    menu); released, it acts."""
+
+    def open_with(self, items: list, pos: QPoint) -> None:
+        self.items = (list(items) + [None] * 8)[:8]
+        self._open(pos)
+
+    def mouseReleaseEvent(self, ev) -> None:
+        if ev.button() == Qt.RightButton:
+            self._mouse = ev.position().toPoint()
+            self._choose()
+
+    def mousePressEvent(self, ev) -> None:
+        self._mouse = ev.position().toPoint()
+        if ev.button() == Qt.LeftButton:
+            self._choose()
+
+    def _hint(self) -> str:
+        from core.i18n import tr
+        return tr("Point at an action and release")

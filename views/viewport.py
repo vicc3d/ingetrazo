@@ -883,6 +883,9 @@ class Viewport(QOpenGLWidget):
         self.setFormat(fmt)
         self.setMinimumSize(640, 480)
         self.setFocusPolicy(Qt.StrongFocus)
+        # The right button is handled here (click = menu, hold = context
+        # radial): see _ctx_press. No context-menu events from the system.
+        self.setContextMenuPolicy(Qt.PreventContextMenu)
         self.setMouseTracking(True)
 
         self.camera = OrbitCamera()
@@ -10835,18 +10838,53 @@ class Viewport(QOpenGLWidget):
     def contextMenuEvent(self, ev) -> None:
         """Right-click: select what's under the cursor and open
         a context menu of actions relevant to the current selection."""
-        win = self.window()
-        # A tool with its own right-click menu (Position Texture: Done /
-        # Reset / Flip / Rotate) takes the click instead.
+        self._open_context_menu(ev.pos().x(), ev.pos().y(), ev.globalPos())
+
+    # The right button is ours (PreventContextMenu, set in __init__): Linux
+    # opens a context menu on the PRESS and Windows on the release, and the
+    # context radial needs to tell a click from a hold. A short click opens
+    # the usual menu, exactly as before; held past _CTX_HOLD_MS, the context
+    # radial (views/radial.py) opens instead and acts on release.
+    _CTX_HOLD_MS = 280
+
+    def _ctx_press(self, ev) -> bool:
+        if getattr(self.window(), "_context_radial", None) is None:
+            return False
         hook = getattr(self.active_tool, "context_menu", None)
-        if callable(hook) and hook(self, ev.globalPos()):
+        if callable(hook):
+            return False                 # the tool's own menu (Position Texture)
+        from PySide6.QtCore import QTimer
+        self._ctx_down = (ev.position().toPoint(), ev.globalPosition().toPoint())
+        timer = getattr(self, "_ctx_timer", None)
+        if timer is None:
+            timer = self._ctx_timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.timeout.connect(self._ctx_hold)
+        timer.start(self._CTX_HOLD_MS)
+        return True
+
+    def _ctx_hold(self) -> None:
+        down = getattr(self, "_ctx_down", None)
+        if down is None:
             return
-        if not hasattr(win, "show_viewport_context_menu"):
-            return
-        x, y = ev.pos().x(), ev.pos().y()
-        # Where the menu was opened, for entries that act at the cursor
-        # (Texture ▸ Position puts its pins on the tile under it).
-        self._context_pixel = (x, y)
+        self._ctx_down = None
+        (x, y) = (down[0].x(), down[0].y())
+        self._select_under(x, y)
+        win = self.window()
+        win._context_radial.open_with(win.context_radial_items(), down[0])
+
+    def _ctx_release(self, ev) -> bool:
+        down = getattr(self, "_ctx_down", None)
+        if down is None:
+            return False
+        self._ctx_down = None
+        timer = getattr(self, "_ctx_timer", None)
+        if timer is not None:
+            timer.stop()
+        self._open_context_menu(down[0].x(), down[0].y(), down[1])
+        return True
+
+    def _select_under(self, x: int, y: int):
         picked = (self.pick_text_label(x, y, rect_only=True)
                   or self.pick_group(x, y) or self.pick_edge(x, y)
                   or self.pick_geopath(x, y) or self.pick_dimension(x, y)
@@ -10859,12 +10897,27 @@ class Viewport(QOpenGLWidget):
         if picked is not None and picked not in self.scene.selection:
             self.scene.select([picked])
             self.update()
+        return picked
+
+    def _open_context_menu(self, x: int, y: int, global_pos) -> None:
+        win = self.window()
+        # A tool with its own right-click menu (Position Texture: Done /
+        # Reset / Flip / Rotate) takes the click instead.
+        hook = getattr(self.active_tool, "context_menu", None)
+        if callable(hook) and hook(self, global_pos):
+            return
+        if not hasattr(win, "show_viewport_context_menu"):
+            return
+        # Where the menu was opened, for entries that act at the cursor
+        # (Texture ▸ Position puts its pins on the tile under it).
+        self._context_pixel = (x, y)
+        picked = self._select_under(x, y)
         # A locked image under the cursor is offered even when the click
         # landed on geometry drawn over it (the plaza on its orthomosaic):
         # the menu is the only way back to Unlock / Delete for it.
         under = self.pick_locked_image_plane(x, y)
         win.show_viewport_context_menu(
-            ev.globalPos(), locked_image=under if under is not picked else None)
+            global_pos, locked_image=under if under is not picked else None)
 
     def mousePressEvent(self, ev) -> None:
         # A new gesture starts with the inferences back on: the Alt
@@ -10876,6 +10929,8 @@ class Viewport(QOpenGLWidget):
                 and self.nav_mode is None and self._look_drag is None
                 and callable(getattr(self.active_tool, "on_look", None))):
             self._begin_look(ev)
+            return
+        if ev.button() == Qt.RightButton and self._ctx_press(ev):
             return
         if ev.button() == Qt.MiddleButton:
             self._last_pos = ev.position().toPoint()
@@ -11291,6 +11346,8 @@ class Viewport(QOpenGLWidget):
     BOX_DRAG_THRESHOLD_PX = 4.0
 
     def mouseReleaseEvent(self, ev) -> None:
+        if ev.button() == Qt.RightButton and self._ctx_release(ev):
+            return
         if self._look_drag is not None and ev.button() == self._look_drag[0]:
             self._end_look()
             return
@@ -11529,6 +11586,18 @@ class Viewport(QOpenGLWidget):
         if self.active_tool is not None:
             if self.active_tool.on_key(self, ev.key(), ev.modifiers()):
                 return
+
+        # 2a'. The keyboard's Menu key still opens the right-click menu (the
+        #      system no longer sends it: PreventContextMenu, see __init__).
+        if ev.key() == Qt.Key_Menu and not ev.isAutoRepeat():
+            from PySide6.QtGui import QCursor
+            here = self.mapFromGlobal(QCursor.pos())
+            self._open_context_menu(here.x(), here.y(), QCursor.pos())
+            return
+        radial_ctx = getattr(self.window(), "_context_radial", None)
+        if radial_ctx is not None and radial_ctx.is_open and ev.key() == Qt.Key_Escape:
+            radial_ctx.close_menu()
+            return
 
         # 2a. V: the tool radial (views/radial.py) — after the typed value
         #     and the active tool had their say, so a «v» typed into 3D Text

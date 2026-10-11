@@ -254,8 +254,10 @@ class MainWindow(QMainWindow):
         self._extension_docks: list = []   # side panels added by plugins
         self._build_toolbar()
         # Hold V over the model: the tool radial (views/radial.py).
-        from views.radial import ToolRadial
+        from views.radial import ContextRadial, ToolRadial
         self._tool_radial = ToolRadial(self.viewport, self)
+        # Hold the right button: the same, for the selection.
+        self._context_radial = ContextRadial(self.viewport)
         self._build_tray()
         self._build_menubar()
         self._build_statusbar()
@@ -2965,6 +2967,73 @@ class MainWindow(QMainWindow):
             act.setChecked(False)
             act.blockSignals(False)
         self.viewport._apply_tool_cursor()
+
+    def context_radial_items(self) -> list:
+        """The context radial's eight sectors (clockwise from N) for the
+        selection — the right-click menu's own handlers and conditions, laid
+        out by direction (03-menu-radial.md of the contest proposal):
+        S = Delete and NW = Hide whenever something is selected; nothing
+        selected, the radial offers paste / undo / redo / views."""
+        from core.mesh import Edge, Face
+        from views.radial import RadialItem
+        sel = self.viewport.scene.selection
+        tools = getattr(self, "_tool_actions", {})
+
+        def tool(key):
+            act = tools.get(key)
+            if act is None:
+                return None
+            return RadialItem(act.text().replace("&", ""), act.trigger,
+                              act.statusTip(), key, act.isEnabled())
+
+        def item(label, run, tip="", icon=""):
+            return RadialItem(tr(label), run, tr(tip) if tip else "", icon)
+
+        if not sel:
+            return [item("Paste", self._on_paste, "", "paste"),
+                    item("Paste in Place", self._on_paste_in_place, "", "paste"),
+                    item("Redo", self._on_redo, "", "redo"),
+                    item("Zoom Extents", self._on_zoom_extents, "", "zoom_extents"),
+                    item("Select All", self._on_select_all, "", "select"),
+                    item("Unhide All", self._on_unhide_all, "", "unhide"),
+                    item("Undo", self._on_undo, "", "undo"),
+                    None]
+        faces = any(isinstance(e, Face) for e in sel)
+        edges = [e for e in sel if isinstance(e, Edge)]
+        groups = [e for e in sel if isinstance(e, Group)]
+        has_mesh = faces or bool(edges)
+        delete = item("Delete", self._on_delete_selection,
+                      "Erase the selection.", "delete")
+        hide = (item("Hide", self._on_hide, "Hide the selection; Unhide All "
+                     "brings it back.", "hide") if self._hideable(sel) else None)
+        group = (item("Make Group", self._on_make_group, "Make one group of the "
+                      "selection.", "group")
+                 if (has_mesh or groups) and not (len(sel) == 1 and groups) else None)
+        from core.intersect import WITH_MODEL
+        intersect = (item("Intersect Faces", lambda: self._on_intersect_faces(WITH_MODEL),
+                          "Add edges wherever the selected faces cross the rest "
+                          "of the model, groups included.", "intersect")
+                     if has_mesh else None)
+        if faces:
+            texture = (item("Texture Position", self._on_texture_position, "",
+                            "texture")
+                       if self._single_textured_face() is not None else None)
+            reverse = item("Reverse Faces", self._on_reverse_faces,
+                           "Turn the selected faces the other way round.", "reverse")
+            return [tool("pushpull"), tool("offset"), texture, reverse,
+                    delete, group, intersect, hide]
+        if edges and not groups:
+            loose = all(e in self.viewport.scene.mesh.edges for e in edges)
+            divide = item("Divide…", self._on_divide, "", "divide") if loose else None
+            return [divide, tool("followme"), None, tool("flip"),
+                    delete, group, intersect, hide]
+        one = groups[0] if len(groups) == 1 else None
+        edit = (item("Edit Group", lambda g=one: self.viewport.begin_group_edit(g),
+                     "", "edit_group") if one is not None else None)
+        return [edit, item("Make Component…", self._on_make_component, "", "component")
+                if has_mesh else None,
+                item("Explode Group", self._on_explode_group, "", "explode"),
+                tool("flip"), delete, group, None, hide]
 
     def show_viewport_context_menu(self, global_pos, locked_image=None) -> None:
         """Right-click menu, tailored to what's selected.

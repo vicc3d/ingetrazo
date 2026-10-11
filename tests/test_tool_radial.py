@@ -23,6 +23,7 @@ def window(tmp_path, monkeypatch):
     win.show()
     app.processEvents()
     yield win
+    win._saved_version = win.viewport.scene.version    # no «save changes?» on close
     win.close()
 
 
@@ -84,3 +85,73 @@ def test_esc_closes_it(window):
 def test_every_sector_is_a_real_action_or_the_search(window):
     for key in window._tool_radial.sectors:
         assert key == "search" or key in window._tool_actions, key
+
+
+# ---- the context radial: hold the right button -------------------------------
+
+from PySide6.QtGui import QVector3D  # noqa: E402
+
+
+def _face(scene):
+    v = lambda x, y: QVector3D(float(x), float(y), 0.0)   # noqa: E731
+    return scene.mesh.add_face([v(0, 0), v(2, 0), v(2, 2), v(0, 2)])
+
+
+def _labels(items):
+    return [i.label if i is not None else None for i in items]
+
+
+def test_a_face_gets_its_actions_by_direction(window):
+    face = _face(window.viewport.scene)
+    window.viewport.scene.select([face])
+    items = window.context_radial_items()
+    assert len(items) == 8
+    names = _labels(items)
+    assert names[4] == "Delete" and names[7] == "Hide"          # S and NW, always
+    assert names[0] == window._tool_actions["pushpull"].text().replace("&", "")   # N
+    assert "Reverse Faces" in names and "Make Group" in names
+
+
+def test_nothing_selected_offers_paste_undo_redo(window):
+    window.viewport.scene.select([])
+    names = _labels(window.context_radial_items())
+    assert "Paste" in names and "Undo" in names and "Redo" in names
+
+
+def test_reverse_from_the_radial_turns_the_face(window):
+    scene = window.viewport.scene
+    face = _face(scene)
+    scene.select([face])
+    before = face.normal()
+    items = window.context_radial_items()
+    next(i for i in items if i is not None and i.label == "Reverse Faces").run()
+    assert QVector3D.dotProduct(face.normal(), before) < -0.99
+
+
+def _right(vp, kind, pos=QPoint(400, 300)):
+    from PySide6.QtCore import QEvent as E
+    btn = Qt.RightButton
+    ev = QMouseEvent(kind, QPointF(pos), QPointF(vp.mapToGlobal(pos)), btn,
+                     btn if kind == E.MouseButtonPress else Qt.NoButton, Qt.NoModifier)
+    (vp.mousePressEvent if kind == E.MouseButtonPress else vp.mouseReleaseEvent)(ev)
+
+
+def test_a_short_right_click_still_opens_the_usual_menu(window, monkeypatch):
+    opened = []
+    monkeypatch.setattr(window, "show_viewport_context_menu",
+                        lambda *a, **k: opened.append(a))
+    vp = window.viewport
+    _right(vp, QEvent.MouseButtonPress)
+    _right(vp, QEvent.MouseButtonRelease)            # before the hold time
+    assert opened and not window._context_radial.is_open
+
+
+def test_holding_the_right_button_opens_the_radial_instead(window, monkeypatch):
+    opened = []
+    monkeypatch.setattr(window, "show_viewport_context_menu",
+                        lambda *a, **k: opened.append(a))
+    vp = window.viewport
+    _right(vp, QEvent.MouseButtonPress)
+    vp._ctx_hold()                                    # the hold time has passed
+    assert window._context_radial.is_open and not opened
+    window._context_radial.close_menu()

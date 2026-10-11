@@ -2462,5 +2462,14 @@
  "Graphite": "Grafito",
  "High contrast": "Alto contraste",
  "Colours:": "Colores:",
- "Colour theme of the interface. «High contrast» is meant for low vision and bright rooms; «Classic» keeps the original look. Applies at once.": "Tema de colores de la interfaz. «Alto contraste» está pensado para baja visión y lugares muy iluminados; «Clásico» conserva el aspecto original. Se aplica al instante."
+ "Colour theme of the interface. «High contrast» is meant for low vision and bright rooms; «Classic» keeps the original look. Applies at once.": "Tema de colores de la interfaz. «Alto contraste» está pensado para baja visión y lugares muy iluminados; «Clásico» conserva el aspecto original. Se aplica al instante.",
+ "Find any command by its name": "Encuentra cualquier comando por su nombre",
+ "Point at a tool and release V": "Apunta a una herramienta y suelta la V",
+ "Click a tool, or Esc": "Haz clic en una herramienta, o Esc",
+ "Point at an action and release": "Apunta a una acción y suelta",
+ "Texture Position": "Posición de textura",
+ "Erase the selection.": "Borra la selección.",
+ "Hide the selection; Unhide All brings it back.": "Oculta la selección; Mostrar todo la recupera.",
+ "Make one group of the selection.": "Hace un grupo con la selección.",
+ "Turn the selected faces the other way round.": "Da la vuelta a las caras seleccionadas."
 }
