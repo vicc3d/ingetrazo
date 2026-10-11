@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- line · IngeTrazo · limpiado de line.svg -->
+  <circle cx="4.47" cy="19.53" r="1.5" fill="#FF0000"/>
+  <circle cx="19.53" cy="4.47" r="1.5" fill="#FF0000"/>
+  <path d="M17,7L7,17" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

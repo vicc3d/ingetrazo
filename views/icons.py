@@ -1804,8 +1804,59 @@ _DRAW = {
 }
 
 
+# ---- Drawn icons (SVG) -----------------------------------------------------------
+# The interface proposal of the community contest (#299) draws its icons as
+# files: resources/icons/tools/<key>.svg on a 24 px grid, plus an optional
+# <key>-16.svg redrawn for small sizes (menus, the radial, F3) — shrinking
+# the 24 one muddles dashes and parallel edges. Two inks only: #000000 is
+# the shape and becomes the palette's ink, #FF0000 is the accent (what the
+# tool does: click points, the active face) and becomes the theme's accent.
+# A key with no file keeps its programmatic drawing below.
+
+_SVG_SIZES = (16, 20, 24, 32, 40, 48, 64, 80, 96)
+
+
+def _svg_dir():
+    from core.paths import app_root
+    return app_root() / "resources" / "icons" / "tools"
+
+
+def _svg_icon(key: str) -> QIcon | None:
+    import re
+    from PySide6.QtCore import QByteArray, QRectF
+    from PySide6.QtSvg import QSvgRenderer
+    main = _svg_dir() / f"{key}.svg"
+    if not main.exists():
+        return None
+    small = _svg_dir() / f"{key}-16.svg"
+    ink, acc = _ink().name(), _accent().name()
+
+    def tinted(path):
+        text = path.read_text("utf-8")
+        text = re.sub(r"#000000\b|#000\b", ink, text, flags=re.I)
+        text = re.sub(r"#FF0000\b|#F00\b", acc, text, flags=re.I)
+        return QSvgRenderer(QByteArray(text.encode("utf-8")))
+
+    big = tinted(main)
+    little = tinted(small) if small.exists() else big
+    icon = QIcon()
+    for px in _SVG_SIZES:
+        pm = QPixmap(px, px)
+        pm.fill(Qt.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        (little if px <= 16 else big).render(p, QRectF(0, 0, px, px))
+        p.end()
+        icon.addPixmap(pm)
+    return icon
+
+
 def tool_icon(key: str) -> QIcon:
-    """Programmatic :class:`QIcon` for a tool/nav ``key`` (null if unknown)."""
+    """:class:`QIcon` for a tool/nav ``key``: its drawn SVG when there is
+    one (see above), else the programmatic drawing (null if unknown)."""
+    drawn = _svg_icon(key)
+    if drawn is not None:
+        return drawn
     draw = _DRAW.get(key)
     if draw is None:
         return QIcon()

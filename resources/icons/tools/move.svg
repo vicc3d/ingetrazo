@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- move · IngeTrazo · limpiado de move.svg -->
+  <rect x="3.5" y="12.5" width="8" height="8" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.5, 2.25"/>
+  <rect x="13.5" y="2.5" width="8" height="8" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="7.5" cy="16.5" r="1.5" fill="#FF0000"/>
+  <path d="M10,14L17.5,6.5" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
