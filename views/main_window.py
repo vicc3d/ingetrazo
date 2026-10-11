@@ -265,6 +265,9 @@ class MainWindow(QMainWindow):
             "ui/measure_near_cursor", "1")) != "0"
         self._build_tray()
         self._build_menubar()
+        # The compact top bar: ☰ · document · workspaces (views/top_bar.py).
+        from views import top_bar
+        top_bar.install(self)
         self._build_statusbar()
         self._describe_buttons()
 

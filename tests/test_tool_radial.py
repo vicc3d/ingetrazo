@@ -246,3 +246,60 @@ def test_select_measures_nothing_so_no_box(window):
     _over(window.viewport, QPoint(300, 200))
     window._on_measurement("")
     assert not window._cursor_box.isVisible()
+
+
+# ---- the compact top bar (views/top_bar.py): ☰ · document · workspaces -------
+
+def test_every_menu_lives_under_the_burger(window):
+    mb = window.menuBar()
+    tops = [a for a in mb.actions() if a.menu() is not None]
+    assert len(tops) == 1 and tops[0].menu() is window._burger_menu
+    titles = [a.text().replace("&", "") for a in window._burger_menu.actions() if a.menu()]
+    for name in ("File", "Edit", "Camera", "Draw", "Tools", "Window", "Help"):
+        assert name in titles
+
+
+def test_menu_shortcuts_still_fire(window):
+    """The worry with moving menus: their actions' shortcuts. Ctrl+1/2/3
+    (Window menu) must still switch the tool layout from the keyboard."""
+    from PySide6.QtTest import QTest
+    window.activateWindow()
+    QApplication.processEvents()
+    act = window._tool_layout_actions["toolbar"]
+    fired = []
+    act.triggered.connect(lambda *_: fired.append(True))
+    QTest.keyClick(window, Qt.Key_2, Qt.ControlModifier)
+    QApplication.processEvents()
+    assert fired, "a menu shortcut stopped working"
+    window._set_tool_layout("both", announce=False)
+
+
+def test_the_document_says_whether_it_is_saved(window):
+    row = window._top_row
+    window.setWindowTitle("IngeTrazo — casa.igz *")
+    assert row.name.text() == "casa.igz" and row.state.text() == "not saved"
+    window.setWindowTitle("IngeTrazo — casa.igz")
+    assert row.state.text() == "saved"
+
+
+def test_workspaces_show_their_panel(window):
+    tabs = window._top_row.tabs
+    tabs.setCurrentIndex(2)                                  # BIM
+    assert window.bim_tray.isVisible()
+    tabs.setCurrentIndex(0)                                  # Model
+    assert window.tray.isVisible()
+
+
+def test_document_opens_the_composer_and_stays_on_model(window, monkeypatch):
+    opened = []
+    monkeypatch.setattr(window, "_on_open_composer", lambda: opened.append(True))
+    tabs = window._top_row.tabs
+    tabs.setCurrentIndex(1)
+    assert opened and tabs.currentIndex() == 0
+
+
+def test_clean_screen_hides_and_brings_back_the_top_row(window):
+    window._toggle_clean_screen(True)
+    assert not window.menuBar().isVisible()
+    window._toggle_clean_screen(False)
+    assert window.menuBar().isVisible() and window._top_row.isVisible()

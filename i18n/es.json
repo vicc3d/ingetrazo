@@ -2482,5 +2482,13 @@
  "Toolbars only: the radials are off (Ctrl+1 turns them back on).": "Solo barras: los radiales están apagados (Ctrl+1 los vuelve a encender).",
  "Immersive: hold V for the tools, hold the right button for actions (Ctrl+1: toolbars back).": "Inmersivo: mantén V para las herramientas y el botón derecho para las acciones (Ctrl+1: vuelven las barras).",
  "Measurements next to the cursor": "Medidas junto al cursor",
- "The Measurements box follows the cursor while you draw; off, it stays in the status bar.": "La caja de medidas sigue al cursor mientras dibujas; desactivada, se queda en la barra de estado."
+ "The Measurements box follows the cursor while you draw; off, it stays in the status bar.": "La caja de medidas sigue al cursor mientras dibujas; desactivada, se queda en la barra de estado.",
+ "Modeling": "Modelar",
+ "Documentation": "Documentar",
+ "Site": "Sitio",
+ "Presentation": "Presentar",
+ "saved": "guardado",
+ "not saved": "sin guardar",
+ "Menu (File, Edit, Camera…)": "Menú (Archivo, Edición, Cámara…)",
+ "Workspaces: each shows its panel and keeps its own arrangement of toolbars and panels.": "Espacios de trabajo: cada uno muestra su panel y recuerda su propia distribución de barras y paneles."
 }
