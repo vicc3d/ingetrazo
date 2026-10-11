@@ -258,6 +258,11 @@ class MainWindow(QMainWindow):
         self._tool_radial = ToolRadial(self.viewport, self)
         # Hold the right button: the same, for the selection.
         self._context_radial = ContextRadial(self.viewport)
+        # The Measurements box next to the cursor (views/cursor_box.py).
+        from views.cursor_box import CursorBox
+        self._cursor_box = CursorBox(self.viewport)
+        self._cursor_box.enabled = str(QSettings().value(
+            "ui/measure_near_cursor", "1")) != "0"
         self._build_tray()
         self._build_menubar()
         self._build_statusbar()
@@ -1343,6 +1348,15 @@ class MainWindow(QMainWindow):
             self._tool_layout_actions[mode] = act
         self._tool_layout_actions[getattr(self, "_tool_layout", "both")].setChecked(True)
 
+        near = QAction(tr("Measurements next to the cursor"), self)
+        near.setCheckable(True)
+        near.setChecked(getattr(getattr(self, "_cursor_box", None), "enabled", True))
+        near.setStatusTip(tr("The Measurements box follows the cursor while "
+                             "you draw; off, it stays in the status bar."))
+        near.toggled.connect(self._set_measure_near_cursor)
+        window_menu.addAction(near)
+        self._act_measure_near_cursor = near
+
         window_menu.addSeparator()
         prefs_action = QAction(tr("Preferences…"), self)
         prefs_action.setStatusTip(tr(
@@ -2410,9 +2424,15 @@ class MainWindow(QMainWindow):
         caption = (dynamic() if callable(dynamic)
                    else getattr(tool, "vcb_label", None)) if tool is not None \
             else None
-        self._vcb_name.setVisible(caption is not None)
-        self._vcb_value.setVisible(caption is not None)
+        box = getattr(self, "_cursor_box", None)
+        near = box is not None and box.enabled
+        # Next to the cursor (the contest proposal's P2) the status bar's
+        # box steps aside: one reading, where the eye is.
+        self._vcb_name.setVisible(caption is not None and not near)
+        self._vcb_value.setVisible(caption is not None and not near)
         if caption is None:
+            if box is not None:
+                box.show_reading(None, "", False)
             return
         self._vcb_name.setText(tr(caption))
         if self._vcb_buffer:
@@ -2421,6 +2441,17 @@ class MainWindow(QMainWindow):
         else:
             self._vcb_value.setText(self._vcb_live)
             self._vcb_style(False)
+        if box is not None:
+            box.show_reading(tr(caption), self._vcb_value.text(), bool(self._vcb_buffer))
+
+    def _set_measure_near_cursor(self, on: bool) -> None:
+        """Window ▸ Measurements next to the cursor (on) or in the status
+        bar (off, the box as it always was)."""
+        QSettings().setValue("ui/measure_near_cursor", "1" if on else "0")
+        box = getattr(self, "_cursor_box", None)
+        if box is not None:
+            box.enabled = on
+        self._refresh_vcb()
 
     # ---- Tool routing -------------------------------------------------------
     def _activate_tool(self, key: str) -> None:

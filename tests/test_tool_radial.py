@@ -193,3 +193,56 @@ def test_toolbars_only_switches_the_radials_off(window):
 def test_the_three_shortcuts_are_on_the_window(window):
     keys = {m: a.shortcut().toString() for m, a in window._tool_layout_actions.items()}
     assert keys == {"both": "Ctrl+1", "toolbar": "Ctrl+2", "immersive": "Ctrl+3"}
+
+
+# ---- the Measurements box next to the cursor (views/cursor_box.py) ------------
+
+def _over(vp, pos):
+    QApplication.sendEvent(vp, QMouseEvent(QEvent.MouseMove, QPointF(pos), QPointF(vp.mapToGlobal(pos)),
+                                           Qt.NoButton, Qt.NoButton, Qt.NoModifier))
+
+
+def test_the_reading_rides_next_to_the_cursor(window):
+    window._tool_actions["rectangle"].trigger()
+    box, vp = window._cursor_box, window.viewport
+    _over(vp, QPoint(300, 200))
+    window._on_measurement("3,00 m; 2,40 m")
+    assert box.isVisible() and box._value.text() == "3,00 m; 2,40 m"
+    assert box.geometry().topLeft() == QPoint(300, 200) + QPoint(18, 16)
+    assert not window._vcb_value.isVisibleTo(window)      # one reading, where the eye is
+
+
+def test_typing_highlights_it(window):
+    window._tool_actions["rectangle"].trigger()
+    _over(window.viewport, QPoint(300, 200))
+    window._vcb_buffer = "4,00;3,00"
+    window._refresh_vcb()
+    assert window._cursor_box._typing and window._cursor_box._value.text() == "4,00;3,00"
+    window._vcb_buffer = ""
+
+
+def test_it_goes_to_the_other_side_near_the_edge(window):
+    window._tool_actions["rectangle"].trigger()
+    vp = window.viewport
+    window._on_measurement("3,00 m")
+    edge = QPoint(vp.width() - 5, vp.height() - 5)
+    _over(vp, edge)
+    g = window._cursor_box.geometry()
+    assert g.right() < edge.x() and g.bottom() < edge.y()
+
+
+def test_switched_off_the_status_bar_box_comes_back(window):
+    window._tool_actions["rectangle"].trigger()
+    _over(window.viewport, QPoint(300, 200))
+    window._on_measurement("3,00 m")
+    window._set_measure_near_cursor(False)
+    assert not window._cursor_box.isVisible()
+    assert window._vcb_value.isVisibleTo(window)
+    window._set_measure_near_cursor(True)
+
+
+def test_select_measures_nothing_so_no_box(window):
+    window._tool_actions["select"].trigger()
+    _over(window.viewport, QPoint(300, 200))
+    window._on_measurement("")
+    assert not window._cursor_box.isVisible()

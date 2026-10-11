@@ -2479,5 +2479,7 @@
  "No toolbars: the whole window for the model. Hold V for the tools, hold the right button for actions.": "Sem barras de ferramentas: a janela inteira para o modelo. Segure V para as ferramentas e o botão direito para as ações.",
  "Toolbars and radial: hold V for the tools, hold the right button for actions.": "Barras e radial: segure V para as ferramentas e o botão direito para as ações.",
  "Toolbars only: the radials are off (Ctrl+1 turns them back on).": "Só barras: os radiais estão desligados (Ctrl+1 os liga de novo).",
- "Immersive: hold V for the tools, hold the right button for actions (Ctrl+1: toolbars back).": "Imersivo: segure V para as ferramentas e o botão direito para as ações (Ctrl+1: as barras voltam)."
+ "Immersive: hold V for the tools, hold the right button for actions (Ctrl+1: toolbars back).": "Imersivo: segure V para as ferramentas e o botão direito para as ações (Ctrl+1: as barras voltam).",
+ "Measurements next to the cursor": "Medidas junto ao cursor",
+ "The Measurements box follows the cursor while you draw; off, it stays in the status bar.": "A caixa de medidas acompanha o cursor enquanto você desenha; desligada, fica na barra de status."
 }
