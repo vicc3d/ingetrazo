@@ -183,7 +183,8 @@ def test_duplicate_stem_first_dir_wins(tmp_path):
 # ---- The Extensions menu itself -------------------------------------------
 
 def _extensions_menu(window):
-    for menu_action in window.menuBar().actions():
+    from views.top_bar import top_menus         # inside ☰ or in the bar
+    for menu_action in [m.menuAction() for m in top_menus(window)]:
         if menu_action.text().replace("&", "") == "Extensions":
             return menu_action.menu()
     raise AssertionError("no Extensions menu in the menubar")

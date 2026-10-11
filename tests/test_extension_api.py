@@ -80,8 +80,8 @@ def test_a_failing_setup_is_an_error_entry_not_a_crash(tmp_path, monkeypatch):
     monkeypatch.setattr(extensions, "plugin_dirs", lambda: [tmp_path])
     win = _window()
     try:
-        ext = next(m for m in win.menuBar().actions()
-                   if m.menu() is not None and "xtensi" in m.text()).menu()
+        from views.top_bar import top_menus     # inside ☰ or in the bar
+        ext = next(m for m in top_menus(win) if "xtensi" in m.title())
         entries = [a for a in ext.actions() if "rota" in a.text()]
         assert entries and not entries[0].isEnabled()
         assert "boom" in entries[0].toolTip()
@@ -205,8 +205,8 @@ def test_the_example_extensions_ship_but_install_only_on_request(tmp_path,
     win = _window()
     try:
         assert not win._extension_docks            # not loaded by default
-        menu = next(m for m in win.menuBar().actions()
-                    if m.menu() is not None and "xtensi" in m.text()).menu()
+        from views.top_bar import top_menus     # inside ☰ or in the bar
+        menu = next(m for m in top_menus(win) if "xtensi" in m.title())
         sub = next(a.menu() for a in menu.actions()
                    if a.menu() is not None)
         act = next(a for a in sub.actions() if a.text() == "Niveles")

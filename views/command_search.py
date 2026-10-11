@@ -94,7 +94,16 @@ def _top_menus(window, subs: dict | None = None) -> list:
         return []
     if subs is None:
         subs = _submenus(window)
-    return [subs[a] for a in bar.actions() if a in subs]
+    menus = [subs[a] for a in bar.actions() if a in subs]
+    # The compact top bar (views/top_bar.py) holds the menus inside one
+    # «☰»: walk through it, so paths stay «Edit ▸ Unhide».
+    flat = []
+    for menu in menus:
+        if menu.objectName() == "menu_compacto":
+            flat.extend(subs[a] for a in menu.actions() if a in subs)
+        else:
+            flat.append(menu)
+    return flat
 
 
 def menu_paths(window) -> dict:

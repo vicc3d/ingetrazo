@@ -54,7 +54,8 @@ def _enter(vp):
 
 
 def _edit_action(win, text):
-    for act in win.menuBar().actions():
+    from views.top_bar import top_menus         # inside ☰ or in the bar
+    for act in [m.menuAction() for m in top_menus(win)]:
         if act.menu() is not None and act.text() == "Edit":
             for sub in act.menu().actions():
                 if sub.text() == text:

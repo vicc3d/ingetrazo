@@ -48,7 +48,8 @@ def test_no_skp_export_in_the_menu():
     win = MainWindow()
     try:
         exports = []
-        for action in win.menuBar().actions():
+        from views.top_bar import top_menus     # inside ☰ or in the bar
+        for action in [m.menuAction() for m in top_menus(win)]:
             menu = action.menu()
             if menu is None:
                 continue

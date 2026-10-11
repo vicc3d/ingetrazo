@@ -32,6 +32,26 @@ from core.i18n import tr
 WORKSPACES = ("model", "document", "bim", "site", "present")
 
 
+def top_menus(window) -> list:
+    """The window's menus as the user knows them (File, Edit…), whether they
+    sit in the menu bar or inside ☰ — for code that walks the menus
+    (command search paths, extensions)."""
+    from PySide6.QtWidgets import QMenuBar
+    bar = window.menuWidget()
+    if not isinstance(bar, QMenuBar):
+        return []
+    out = []
+    for act in bar.actions():
+        menu = act.menu()
+        if menu is None:
+            continue
+        if menu.objectName() == "menu_compacto":
+            out.extend(a.menu() for a in menu.actions() if a.menu() is not None)
+        else:
+            out.append(menu)
+    return out
+
+
 def enabled() -> bool:
     return str(QSettings().value("ui/compact_top_bar", "1")) != "0"
 

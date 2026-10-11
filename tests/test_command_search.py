@@ -248,8 +248,8 @@ def test_a_menu_scope_searches_only_that_menu(ventana):
 
 
 def test_a_letter_typed_in_an_open_menu_searches_it(ventana):
-    edit = next(a.menu() for a in ventana.menuBar().actions()
-                if a.menu() is not None and a.menu().title() == "Edit")
+    from views.top_bar import top_menus      # inside ☰ or in the bar
+    edit = next(m for m in top_menus(ventana) if m.title() == "Edit")
     edit.popup(ventana.mapToGlobal(ventana.rect().center()))
     QApplication.processEvents()
     QTest.keyClick(edit, Qt.Key_O)

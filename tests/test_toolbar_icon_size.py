@@ -77,7 +77,7 @@ def test_simplify_mesh_is_only_in_the_edit_menu(settings_file):
         action = win._act_simplify_mesh
         assert action not in win.toolbars["main"].actions()
         edit_menu = next(
-            item.menu() for item in win.menuBar().actions()
+            item.menu() for item in [m.menuAction() for m in __import__("views.top_bar", fromlist=["x"]).top_menus(win)]
             if item.text() == "Edit")
         assert action in edit_menu.actions()
     finally:
