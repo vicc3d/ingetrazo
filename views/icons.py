@@ -1821,15 +1821,35 @@ def _svg_dir():
     return app_root() / "resources" / "icons" / "tools"
 
 
+_svg_cache: dict = {}       # (key, ink, accent) → QIcon; None = no file
+_svg_files: dict = {}       # key → (main path or None, small path or None)
+
+
 def _svg_icon(key: str) -> QIcon | None:
+    """Rendered once per key and pair of inks: tool_icon is asked again and
+    again (every theme change re-asks every action), and reading plus
+    rendering nine sizes each time slowed the test run five-fold."""
+    if key not in _svg_files:
+        main = _svg_dir() / f"{key}.svg"
+        small = _svg_dir() / f"{key}-16.svg"
+        _svg_files[key] = (main if main.exists() else None,
+                           small if small.exists() else None)
+    main, small = _svg_files[key]
+    if main is None:
+        return None
+    ink, acc = _ink().name(), _accent().name()
+    cached = _svg_cache.get((key, ink, acc))
+    if cached is not None:
+        return cached
+    icon = _render_svg_icon(main, small, ink, acc)
+    _svg_cache[(key, ink, acc)] = icon
+    return icon
+
+
+def _render_svg_icon(main, small, ink: str, acc: str) -> QIcon:
     import re
     from PySide6.QtCore import QByteArray, QRectF
     from PySide6.QtSvg import QSvgRenderer
-    main = _svg_dir() / f"{key}.svg"
-    if not main.exists():
-        return None
-    small = _svg_dir() / f"{key}-16.svg"
-    ink, acc = _ink().name(), _accent().name()
 
     def tinted(path):
         text = path.read_text("utf-8")
@@ -1838,7 +1858,7 @@ def _svg_icon(key: str) -> QIcon | None:
         return QSvgRenderer(QByteArray(text.encode("utf-8")))
 
     big = tinted(main)
-    little = tinted(small) if small.exists() else big
+    little = tinted(small) if small is not None else big
     icon = QIcon()
     for px in _SVG_SIZES:
         pm = QPixmap(px, px)
