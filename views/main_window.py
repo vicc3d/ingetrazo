@@ -258,6 +258,17 @@ class MainWindow(QMainWindow):
         self._tool_radial = ToolRadial(self.viewport, self)
         # Hold the right button: the same, for the selection.
         self._context_radial = ContextRadial(self.viewport)
+        # The tool options bar (views/tool_options.py): under the top row,
+        # above every other top toolbar, on a line of its own.
+        from views.tool_options import ToolOptionsBar
+        self._tool_options = ToolOptionsBar(self)
+        tops = [tb for tb in self.findChildren(QToolBar)
+                if self.toolBarArea(tb) == Qt.TopToolBarArea and tb is not self._tool_options]
+        if tops:
+            self.insertToolBar(tops[0], self._tool_options)
+            self.insertToolBarBreak(tops[0])
+        else:
+            self.addToolBar(Qt.TopToolBarArea, self._tool_options)
         # The Measurements box next to the cursor (views/cursor_box.py).
         from views.cursor_box import CursorBox
         self._cursor_box = CursorBox(self.viewport)
@@ -401,6 +412,27 @@ class MainWindow(QMainWindow):
                     self.addToolBarBreak(area)
                 self.addToolBar(area, tb)
                 tb.setVisible(shown)
+        self._seat_tool_options()
+
+    def _seat_tool_options(self) -> None:
+        """The tool options bar heads the top area, on a line of its own,
+        whatever a saved layout or the factory blob (which never knew it)
+        made of it."""
+        from PySide6.QtCore import Qt
+        bar = getattr(self, "_tool_options", None)
+        if bar is None:
+            return
+        tops = sorted((tb for tb in self.findChildren(QToolBar)
+                       if tb is not bar and not tb.isFloating()
+                       and self.toolBarArea(tb) == Qt.TopToolBarArea),
+                      key=lambda tb: (tb.geometry().y(), tb.geometry().x()))
+        self.removeToolBar(bar)
+        if tops:
+            self.insertToolBar(tops[0], bar)
+            self.insertToolBarBreak(tops[0])
+        else:
+            self.addToolBar(Qt.TopToolBarArea, bar)
+        bar.show()
 
     def _place_new_toolbars(self, st) -> None:
         """A toolbar born after a profile saved its layout is unknown to
@@ -1672,7 +1704,8 @@ class MainWindow(QMainWindow):
                      if tb.isVisibleTo(self)]
             st.setValue("ui/immersive_shown", shown)
             for tb in self.findChildren(QToolBar):
-                tb.hide()
+                if tb.objectName() != "tool_options":   # contextual: it stays
+                    tb.hide()
         elif prev == "immersive" and mode != "immersive":
             names = st.value("ui/immersive_shown")
             if isinstance(names, str):
@@ -1713,7 +1746,8 @@ class MainWindow(QMainWindow):
         self._tool_layout = mode
         if mode == "immersive":
             for tb in self.findChildren(QToolBar):
-                tb.hide()
+                if tb.objectName() != "tool_options":
+                    tb.hide()
         for radial in (getattr(self, "_tool_radial", None),
                        getattr(self, "_context_radial", None)):
             if radial is not None:
@@ -2433,9 +2467,12 @@ class MainWindow(QMainWindow):
         # box steps aside: one reading, where the eye is.
         self._vcb_name.setVisible(caption is not None and not near)
         self._vcb_value.setVisible(caption is not None and not near)
+        opts = getattr(self, "_tool_options", None)
         if caption is None:
             if box is not None:
                 box.show_reading(None, "", False)
+            if opts is not None:
+                opts.refresh(None, "", False)
             return
         self._vcb_name.setText(tr(caption))
         if self._vcb_buffer:
@@ -2446,6 +2483,8 @@ class MainWindow(QMainWindow):
             self._vcb_style(False)
         if box is not None:
             box.show_reading(tr(caption), self._vcb_value.text(), bool(self._vcb_buffer))
+        if opts is not None:
+            opts.refresh(caption, self._vcb_value.text(), bool(self._vcb_buffer))
 
     def _set_measure_near_cursor(self, on: bool) -> None:
         """Window ▸ Measurements next to the cursor (on) or in the status

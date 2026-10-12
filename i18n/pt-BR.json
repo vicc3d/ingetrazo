@@ -2491,5 +2491,8 @@
  "Menu (File, Edit, Camera…)": "Menu (Arquivo, Editar, Câmera…)",
  "Workspaces: each shows its panel and keeps its own arrangement of toolbars and panels.": "Espaços de trabalho: cada um mostra seu painel e guarda sua própria disposição de barras e painéis.",
  "Custom workspace: arrange toolbars and panels your way; it is remembered.": "Espaço personalizado: organize barras e painéis do seu jeito; fica guardado.",
- "Actions": "Ações"
+ "Actions": "Ações",
+ "Tool options": "Opções da ferramenta",
+ "From the centre": "A partir do centro",
+ "Always square": "Quadrado"
 }

@@ -94,3 +94,13 @@ QTabBar#espacios_seg::tab { background: transparent; color: $texto_2; border: no
 QTabBar#espacios_seg::tab:hover { color: $texto; background: $hover; }
 QTabBar#espacios_seg::tab:selected { color: $texto; background: $superficie; font-weight: $peso_titulo; }
 QMenuBar#barra_menu_compacta::item { padding: 12px 14px 8px 14px; font-size: 17px; color: $texto; }
+
+/* the tool options bar (views/tool_options.py) */
+QToolBar#tool_options { background: $fondo; border-bottom: 1px solid $borde; padding: 4px 6px; spacing: 6px; }
+QLabel#opciones_nombre { color: $texto; font-weight: $peso_titulo; }
+QLabel#opciones_etiqueta { color: $texto_2; }
+QToolBar#tool_options QCheckBox { color: $texto; spacing: 6px; }
+QToolBar#tool_options QCheckBox::indicator { width: 12px; height: 12px; background: $campo;
+    border: 1px solid $texto_2; border-radius: 3px; }
+QToolBar#tool_options QCheckBox::indicator:hover { border-color: $texto; }
+QToolBar#tool_options QCheckBox::indicator:checked { background: $acento; border-color: $acento; }

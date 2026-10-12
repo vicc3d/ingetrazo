@@ -80,6 +80,9 @@ class RectangleTool(PlaneLock, Tool):
         self._viewport = None
         self._shift_square_lock = False
         self._arrow_square_lock = False
+        #: «Square» in the tool options bar (views/tool_options.py): every
+        #: rectangle comes out square, not only while Shift or ↓ hold it.
+        self.square_option = False
 
     # ---- Lifecycle ----------------------------------------------------------
     def on_activate(self, viewport) -> None:
@@ -382,4 +385,5 @@ class RectangleTool(PlaneLock, Tool):
         self.clear_plane_lock()
 
     def _square_locked(self) -> bool:
-        return self._shift_square_lock or self._arrow_square_lock
+        return (self._shift_square_lock or self._arrow_square_lock
+                or self.square_option)

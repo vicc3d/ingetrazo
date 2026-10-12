@@ -172,7 +172,9 @@ from PySide6.QtWidgets import QToolBar  # noqa: E402
 
 
 def _shown(win):
-    return {tb.objectName() for tb in win.findChildren(QToolBar) if tb.isVisibleTo(win)}
+    # the tool options bar is contextual, not a toolbar: it stays (own test)
+    return {tb.objectName() for tb in win.findChildren(QToolBar)
+            if tb.isVisibleTo(win) and tb.objectName() != "tool_options"}
 
 
 def test_immersive_hides_the_toolbars_and_brings_the_same_back(window):
@@ -312,3 +314,58 @@ def test_clean_screen_hides_and_brings_back_the_top_row(window):
     assert not window.menuBar().isVisible()
     window._toggle_clean_screen(False)
     assert window.menuBar().isVisible() and window._top_row.isVisible()
+
+
+# ---- the tool options bar (views/tool_options.py) ---------------------------
+
+def _options_bar(win):
+    return win._tool_options
+
+
+def test_options_bar_sits_above_the_toolbars(window):
+    bar = _options_bar(window)
+    assert window.toolBarArea(bar) == Qt.TopToolBarArea
+    assert bar.isVisible()
+
+
+def test_rectangle_shows_its_options_and_two_fields(window):
+    window._activate_tool("rectangle")
+    QApplication.processEvents()
+    bar = _options_bar(window)
+    assert [b.text() for b in bar._checks] == ["From the centre", "Always square"]
+    assert len(bar._fields) == 2
+
+
+def test_square_option_locks_the_rectangle(window):
+    window._activate_tool("rectangle")
+    bar = _options_bar(window)
+    tool = window.viewport.active_tool
+    assert not tool._square_locked()
+    bar._checks[1].setChecked(True)
+    assert tool.square_option and tool._square_locked()
+
+
+def test_from_centre_box_follows_the_tool(window):
+    window._activate_tool("rectangle")
+    bar = _options_bar(window)
+    tool = window.viewport.active_tool
+    bar._checks[0].setChecked(True)
+    assert tool._from_center
+    tool._set_from_center(window.viewport, False)        # Ctrl flips it back
+    window._refresh_vcb()
+    assert not bar._checks[0].isChecked()
+
+
+def test_other_tools_show_no_options(window):
+    window._activate_tool("line")
+    QApplication.processEvents()
+    bar = _options_bar(window)
+    assert bar._checks == []
+    assert len(bar._fields) == 1
+
+
+def test_options_bar_stays_in_immersive_mode(window):
+    window._set_tool_layout("immersive", announce=False)
+    QApplication.processEvents()
+    assert _options_bar(window).isVisible()
+    window._set_tool_layout("both", announce=False)
