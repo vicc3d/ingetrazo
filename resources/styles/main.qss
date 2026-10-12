@@ -90,6 +90,7 @@ QLabel#documento_estado { color: $texto_2; font-size: ${pequena}px; }
 QWidget#selector_espacios { background: $campo; border: 1px solid $borde; border-radius: ${r_panel}px; }
 QTabBar#espacios_seg { background: transparent; }
 QTabBar#espacios_seg::tab { background: transparent; color: $texto_2; border: none;
-    padding: 2px 14px; margin: 0 1px; border-radius: ${r_control}px; }
+    padding: 5px 16px; margin: 0 1px; border-radius: ${r_control}px; }
 QTabBar#espacios_seg::tab:hover { color: $texto; background: $hover; }
 QTabBar#espacios_seg::tab:selected { color: $texto; background: $superficie; font-weight: $peso_titulo; }
+QMenuBar#barra_menu_compacta::item { padding: 12px 14px 8px 14px; font-size: 17px; color: $texto; }

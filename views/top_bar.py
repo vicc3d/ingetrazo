@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (QDockWidget, QGridLayout, QHBoxLayout, QLabel,
 
 from core.i18n import tr
 
-WORKSPACES = ("model", "document", "bim", "site", "present")
+WORKSPACES = ("model", "document", "bim", "site", "present", "custom")
 
 
 def top_menus(window) -> list:
@@ -69,6 +69,9 @@ def install(window) -> None:
         burger.addMenu(act.menu())
         mb.removeAction(act)
     mb.addMenu(burger)
+    mb.setObjectName("barra_menu_compacta")      # its ☰ item is styled taller
+    mb.style().unpolish(mb)                      # the sheet matched the old name
+    mb.style().polish(mb)
     window._burger_menu = burger
     bar = _TopRow(window)
     mb.setCornerWidget(bar, Qt.TopRightCorner)
@@ -84,7 +87,7 @@ class _TopRow(QWidget):
         self._window = window
         self.setObjectName("barra_superior")
         grid = QGridLayout(self)
-        grid.setContentsMargins(8, 4, 8, 4)
+        grid.setContentsMargins(8, 7, 8, 7)     # a taller row (Victor, 12-10)
         grid.setHorizontalSpacing(0)
         doc = QWidget()
         h = QHBoxLayout(doc)
@@ -108,6 +111,12 @@ class _TopRow(QWidget):
         for label in (tr("Modeling"), tr("Documentation"), tr("BIM"),
                       tr("Site"), tr("Presentation")):
             self.tabs.addTab(label)
+        # «+»: the user's own workspace (Personalizado): starts from the
+        # factory arrangement and keeps whatever the user makes of it.
+        self.tabs.addTab("+")
+        self.tabs.setTabToolTip(len(WORKSPACES) - 1,
+                                tr("Custom workspace: arrange toolbars and "
+                                   "panels your way; it is remembered."))
         self.tabs.setToolTip(tr("Workspaces: each shows its panel and keeps "
                                 "its own arrangement of toolbars and panels."))
         c.addWidget(self.tabs)

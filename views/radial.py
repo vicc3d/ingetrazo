@@ -1,8 +1,9 @@
 """Radial menus: point, release — the command is chosen by direction.
 
 Felipe Silva's proposal in the interface contest (#299), built into the
-contest's interface proposal: eight sectors around the pointer, the one
-pointed at lights up, and its name and one line of description show below.
+contest's interface proposal: a ring of eight sectors around the pointer
+(option B of its design study), the one pointed at lights up, its name
+shows in the ring's hole and its description in the status bar.
 Muscle memory does the rest: the same direction is always the same command.
 
 Two of them, one drawing (RadialMenu):
@@ -38,9 +39,12 @@ from PySide6.QtWidgets import QWidget
 MODEL_SECTORS = ["select", "line", "rectangle", "pushpull",
                  "search", "move", "rotate", "tape"]
 
-_CENTRE_R = 20          # dead zone / centre ring
-_RX, _RY = 128, 104     # where the pills sit (an ellipse: labels are wide)
-_PILL_H = 30
+# A ring of eight sectors (option B of the design study, 12-10: the pill
+# labels of the first version collided, and a ring cannot). The pointed
+# sector's name sits in the hole; its description goes to the status bar.
+_CENTRE_R = 20          # dead zone: release here = nothing
+_R_IN, _R_OUT = 46, 106 # the ring
+_GAP_DEG = 2.4          # the line between two sectors
 _TAP_S = 0.25           # a press shorter than this, without moving, is a tap
 
 
@@ -80,9 +84,9 @@ class RadialMenu(QWidget):
 
     def _open(self, pos: QPoint) -> None:
         r = self._viewport.rect()
-        mx, my = _RX + 90, _RY + _PILL_H        # keep every pill on screen
+        mx = my = _R_OUT + 6                    # keep the whole ring on screen
         cx = min(max(pos.x(), mx), max(mx, r.width() - mx))
-        cy = min(max(pos.y(), my), max(my, r.height() - my - 60))   # room for the description
+        cy = min(max(pos.y(), my), max(my, r.height() - my))
         self._centre = QPoint(cx, cy)      # moved inward near the edges
         self._mouse = QPoint(pos)
         self._pressed_at = QPoint(pos)     # a tap is measured from HERE
@@ -98,6 +102,18 @@ class RadialMenu(QWidget):
         if self.isVisible():
             self.releaseMouse()
             self.hide()
+            self._tell(None)
+
+    def _tell(self, item) -> None:
+        """The pointed sector's description, in the status bar (no box over
+        the model)."""
+        bar = getattr(self._viewport.window(), "statusBar", None)
+        if bar is None:
+            return
+        if item is not None and item.description:
+            bar().showMessage(f"{item.label} — {item.description}")
+        else:
+            bar().clearMessage()
 
     def _choose(self) -> None:
         i = self._sector()
@@ -114,13 +130,18 @@ class RadialMenu(QWidget):
         ang = math.degrees(math.atan2(d.x(), -d.y())) % 360    # 0 = N, clockwise
         return int(((ang + 22.5) % 360) // 45)
 
-    def _pill_centre(self, i: int) -> QPointF:
+    def _sector_centre(self, i: int) -> QPointF:
         a = math.radians(i * 45)
-        return QPointF(self._centre) + QPointF(math.sin(a) * _RX, -math.cos(a) * _RY)
+        rm = (_R_IN + _R_OUT) / 2
+        return QPointF(self._centre) + QPointF(math.sin(a) * rm, -math.cos(a) * rm)
 
     # ---- events ---------------------------------------------------------------
     def mouseMoveEvent(self, ev) -> None:
         self._mouse = ev.position().toPoint()
+        hot = self._sector()
+        if hot != getattr(self, "_told", -1):
+            self._told = hot
+            self._tell(self.items[hot] if hot is not None else None)
         self.update()
 
     def mousePressEvent(self, ev) -> None:
@@ -131,8 +152,6 @@ class RadialMenu(QWidget):
             self.close_menu()
 
     # ---- painting ---------------------------------------------------------------
-    def _hint(self) -> str:
-        return ""
 
     def _colours(self) -> dict:
         from views.theme import tokens
@@ -151,74 +170,71 @@ class RadialMenu(QWidget):
                 "desactivado": pal.placeholderText().color(),
                 "acento": QColor(243, 115, 41), "acento_suave": soft}
 
+    def _title(self) -> str:
+        return ""
+
     def paintEvent(self, _ev) -> None:
+        from PySide6.QtGui import QPainterPath
         from views.icons import tool_icon
         c = self._colours()
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         o = QPointF(self._centre)
         hot = self._sector()
-        hot_item = self.items[hot] if hot is not None else None
-        # centre ring, and the direction pointed at as a short accent arc
-        p.setPen(QPen(c["borde"], 1))
-        p.setBrush(c["superficie"])
-        p.drawEllipse(o, _CENTRE_R, _CENTRE_R)
-        if hot is not None:
-            p.setPen(QPen(c["acento"], 4, Qt.SolidLine, Qt.FlatCap))
-            p.setBrush(Qt.NoBrush)
-            p.drawArc(QRectF(o.x() - _CENTRE_R, o.y() - _CENTRE_R, 2 * _CENTRE_R, 2 * _CENTRE_R),
-                      int((90 - hot * 45 - 20) * 16), int(40 * 16))
-        fm = QFontMetrics(self.font())
-        radius = 4
-        try:
-            from views.theme import tokens
-            radius = int(tokens().get("r_control", 3)) + 2
-        except (TypeError, ValueError):
-            pass
+        outer = QRectF(o.x() - _R_OUT, o.y() - _R_OUT, 2 * _R_OUT, 2 * _R_OUT)
+        inner = QRectF(o.x() - _R_IN, o.y() - _R_IN, 2 * _R_IN, 2 * _R_IN)
+        small = QFont(self.font())
+        small.setPixelSize(max(9, self.font().pixelSize() - 2) if self.font().pixelSize() > 0 else 10)
         for i, item in enumerate(self.items):
-            if item is None:
+            start = 90 - i * 45 - 22.5 + _GAP_DEG / 2      # Qt: degrees, counter-clockwise
+            span = 45 - _GAP_DEG
+            path = QPainterPath()
+            path.arcMoveTo(outer, start)
+            path.arcTo(outer, start, span)
+            path.arcTo(inner, start + span, -span)
+            path.closeSubpath()
+            on = i == hot and item is not None and item.enabled
+            if item is None:                 # an empty sector keeps the ring whole
+                p.setPen(QPen(c["borde"], 1))
+                p.setBrush(Qt.NoBrush)
+                p.drawPath(path)
                 continue
-            icon = tool_icon(item.icon_key) if item.icon_key else None
-            has_icon = icon is not None and not icon.isNull()
-            pad = 30 if has_icon else 12
-            w = fm.horizontalAdvance(item.label) + pad + 12
-            pc = self._pill_centre(i)
-            r = QRectF(pc.x() - w / 2, pc.y() - _PILL_H / 2, w, _PILL_H)
-            on = i == hot and item.enabled
             p.setPen(QPen(c["acento"] if on else c["borde"], 1))
             p.setBrush(c["acento_suave"] if on else c["superficie"])
-            p.drawRoundedRect(r, radius, radius)
-            if has_icon:
-                icon.paint(p, int(r.x() + 8), int(r.y() + (_PILL_H - 16) / 2), 16, 16)
-            p.setPen(c["texto"] if item.enabled else c["desactivado"])
-            p.drawText(QRectF(r.x() + pad, r.y(), w - pad - 4, _PILL_H), Qt.AlignVCenter, item.label)
-        # what the pointed sector is (Felipe's «Move — Move selected
-        # entities»), or how to use it while nothing is pointed at
+            p.drawPath(path)
+            sc = self._sector_centre(i)
+            icon = tool_icon(item.icon_key) if item.icon_key else None
+            if icon is not None and not icon.isNull():
+                mode = icon.Mode.Normal if item.enabled else icon.Mode.Disabled
+                icon.paint(p, int(sc.x() - 12), int(sc.y() - 12), 24, 24, Qt.AlignCenter, mode)
+            else:                            # no drawn icon yet: its name, small
+                p.setFont(small)
+                p.setPen(c["texto"] if item.enabled else c["desactivado"])
+                box = QRectF(sc.x() - 30, sc.y() - 16, 60, 32)
+                text = QFontMetrics(small).elidedText(item.label, Qt.ElideRight, 118)
+                p.drawText(box, Qt.AlignCenter | Qt.TextWordWrap, text)
+                p.setFont(self.font())
+        # the hole: the pointed sector's name, or what this radial is
+        p.setPen(QPen(c["borde"], 1))
+        p.setBrush(c["superficie"])
+        p.drawEllipse(o, _R_IN - 6, _R_IN - 6)
+        hot_item = self.items[hot] if hot is not None else None
         if hot_item is not None:
-            title, line = hot_item.label, hot_item.description
+            bold = QFont(self.font())
+            bold.setBold(True)
+            p.setFont(bold)
+            p.setPen(c["texto"])
+            # two words → two lines («Crear / grupo»); only one long word is cut
+            name = hot_item.label.replace(" / ", "/ ")
+            text = (name if " " in name
+                    else QFontMetrics(bold).elidedText(name, Qt.ElideRight, 2 * (_R_IN - 10)))
+            p.drawText(QRectF(o.x() - (_R_IN - 8), o.y() - (_R_IN - 8), 2 * (_R_IN - 8), 2 * (_R_IN - 8)),
+                       Qt.AlignCenter | Qt.TextWordWrap, text)
         else:
-            title, line = "", self._hint()
-        # below the whole radial (under the S pill): right under the centre
-        # it covered the SW and SE pills
-        y = o.y() + _RY + _PILL_H / 2 + 10
-        bold = QFont(self.font())
-        bold.setBold(True)
-        texts = [t for t in ((bold, title, c["texto"]), (self.font(), line, c["texto_2"])) if t[1]]
-        if texts:
-            widths = [QFontMetrics(f).horizontalAdvance(s) for f, s, _ in texts]
-            bw = max(widths) + 20
-            bh = 8 + sum(QFontMetrics(f).height() for f, _, _ in texts) + 4
-            box = QRectF(o.x() - bw / 2, y, bw, bh)
-            p.setPen(QPen(c["borde"], 1))
-            p.setBrush(c["superficie"])
-            p.drawRoundedRect(box, radius, radius)
-            ty = y + 4
-            for f, s, col in texts:
-                p.setFont(f)
-                p.setPen(col)
-                h = QFontMetrics(f).height()
-                p.drawText(QRectF(box.x(), ty, bw, h), Qt.AlignHCenter | Qt.AlignVCenter, s)
-                ty += h
+            p.setFont(small)
+            p.setPen(c["texto_2"])
+            p.drawText(QRectF(o.x() - (_R_IN - 8), o.y() - 20, 2 * (_R_IN - 8), 40),
+                       Qt.AlignCenter | Qt.TextWordWrap, self._title())
         p.end()
 
 
@@ -259,10 +275,9 @@ class ToolRadial(RadialMenu):
             return
         self._choose()
 
-    def _hint(self) -> str:
+    def _title(self) -> str:
         from core.i18n import tr
-        return (tr("Click a tool, or Esc") if self._sticky
-                else tr("Point at a tool and release V"))
+        return tr("Tools")
 
 
 class ContextRadial(RadialMenu):
@@ -284,6 +299,6 @@ class ContextRadial(RadialMenu):
         if ev.button() == Qt.LeftButton:
             self._choose()
 
-    def _hint(self) -> str:
+    def _title(self) -> str:
         from core.i18n import tr
-        return tr("Point at an action and release")
+        return tr("Actions")
