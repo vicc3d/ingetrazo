@@ -125,3 +125,4 @@ QToolButton#boton_grupo:hover { color: $texto; background: $hover; border-radius
 QToolButton#boton_grupo::menu-indicator { image: none; width: 0; }
 QScrollArea#pagina_panel { background: transparent; border: none; }
 QScrollArea#pagina_panel > QWidget > QWidget { background: transparent; }
+QToolButton#boton_grupo:checked { color: $acento; background: $acento_suave; border-radius: ${r_control}px; }

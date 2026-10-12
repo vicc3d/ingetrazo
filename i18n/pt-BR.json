@@ -2514,5 +2514,8 @@
  "Unfold this group": "Expandir este grupo",
  "Reset the panels": "Restaurar os painéis",
  "Keep the starting face": "Manter a face de partida",
- "Hide instead": "Ocultar em vez de apagar"
+ "Hide instead": "Ocultar em vez de apagar",
+ "Out as a window / dock back": "Destacar como janela / acoplar de volta",
+ "Dock this group back": "Acoplar este grupo de volta",
+ "Out as a window": "Destacar como janela"
 }

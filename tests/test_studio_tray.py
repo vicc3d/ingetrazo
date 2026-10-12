@@ -84,3 +84,56 @@ def test_off_brings_the_stacked_sections_back(window, monkeypatch):
     t = tray_mod.Tray(window)
     assert not hasattr(t, "studio")
     t.deleteLater()
+
+
+def test_a_group_goes_out_as_a_window_and_back(window):
+    st = window.tray.studio
+    g = st.group_of("materials")
+    g.b_float.setChecked(True)
+    _app.processEvents()
+    assert g.is_floating and g.isWindow() and g.isVisible()
+    assert g not in st.groups and g in st.floating
+    assert st.group_of("materials") is g
+    g.b_float.setChecked(False)
+    _app.processEvents()
+    assert not g.is_floating and not g.isWindow()
+    assert st.groups[-1] is g                              # back in its place
+
+
+def test_closing_the_window_docks_the_group(window):
+    st = window.tray.studio
+    g = st.group_of("layers")
+    g.set_floating(True)
+    _app.processEvents()
+    g.close()
+    _app.processEvents()
+    assert not g.is_floating and g in st.groups
+    assert st.groups.index(g) == 1
+
+
+def test_a_floating_group_is_remembered(window):
+    from views.studio import Studio
+    st = window.tray.studio
+    st.group_of("materials").set_floating(True)
+    _app.processEvents()
+    again = Studio([(k, k, QLabelLike()) for k in st._pages], factory=st._factory)
+    import json
+    data = json.loads(QSettings().value("ui/studio_tray/layout"))
+    assert "materials" in data["floating"]
+    st.group_of("materials").set_floating(False)
+    again.deleteLater()
+
+
+def test_moving_a_panel_keeps_other_groups_out(window):
+    st = window.tray.studio
+    st.group_of("materials").set_floating(True)
+    _app.processEvents()
+    st.move("parts", None)
+    assert st.group_of("materials").is_floating
+    st.reset()
+    assert not st.floating
+
+
+def QLabelLike():
+    from PySide6.QtWidgets import QLabel
+    return QLabel("x")

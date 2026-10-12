@@ -11,6 +11,11 @@ panels sit in groups, each with ONE row on top:
 - a tab shows its panel; tabs can be dragged into another order;
 - fold (or a double click on the row) leaves only the row and gives the
   room to the other groups;
+- ⧉ takes the group out as a window of its own (the system's, to move and
+  size) and the same button docks it back — so does closing the window: a
+  panel is never lost. A button, not a drag back: on Wayland the system
+  moves a floating window, not Qt, and dropping it home was unreliable
+  (the bench, 9-10);
 - ⋯ moves the panel shown to another group or to a group of its own, and
   sets the factory arrangement back;
 - the arrangement (groups, order, folded) is remembered.
@@ -55,8 +60,12 @@ class Studio(QWidget):
         self._col = QVBoxLayout(self)
         self._col.setContentsMargins(4, 6, 6, 6)
         self._col.setSpacing(6)
-        self.groups: list = []
+        self.groups: list = []          # docked, top to bottom
+        self.floating: list = []        # out as windows
         self._build(self._saved() or self._factory, self._saved_folded())
+        # out again once the tray is in its window (it is not yet, here)
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0, self, self._float_saved)
 
     # ---- arrangement ----------------------------------------------------------
     def _saved(self):
@@ -86,9 +95,38 @@ class Studio(QWidget):
             return set()
 
     def _save(self) -> None:
+        import base64
         QSettings().setValue(KEY, json.dumps({
-            "groups": [g.keys for g in self.groups],
-            "folded": [g.keys[0] for g in self.groups if g.folded and g.keys]}))
+            "groups": [g.keys for g in self.groups + self.floating],
+            "folded": [g.keys[0] for g in self.groups if g.folded and g.keys],
+            "floating": {g.keys[0]: base64.b64encode(bytes(g.saveGeometry())).decode()
+                         for g in self.floating if g.keys}}))
+
+    def _float_saved(self) -> None:
+        import base64
+        from PySide6.QtCore import QByteArray
+        try:
+            data = json.loads(str(QSettings().value(KEY, "") or "{}"))
+            out = data.get("floating", {}) if isinstance(data, dict) else {}
+        except ValueError:
+            return
+        if not isinstance(out, dict):
+            return
+        for g in list(self.groups):
+            if g.keys and g.keys[0] in out:
+                try:
+                    geo = QByteArray(base64.b64decode(out[g.keys[0]]))
+                except (ValueError, TypeError):
+                    geo = None
+                g.set_floating(True, geo, save=False)
+
+    def _dock_all(self) -> dict:
+        """Every floating group back in (before a rebuild); what was out,
+        by first key → geometry, to send it out again after."""
+        out = {g.keys[0]: g.saveGeometry() for g in self.floating if g.keys}
+        for g in list(self.floating):
+            g.set_floating(False, save=False)
+        return out
 
     def _build(self, layout, folded=()) -> None:
         for g in self.groups:
@@ -115,6 +153,21 @@ class Studio(QWidget):
                 g.fold(True, save=False)
         self._stretch()
 
+    def _take_out(self, g) -> None:
+        i = self.groups.index(g)
+        self.groups.pop(i)
+        self.floating.append(g)
+        g._home = i
+        self._col.removeWidget(g)
+        self._stretch()
+
+    def _bring_in(self, g) -> None:
+        self.floating.remove(g)
+        i = min(getattr(g, "_home", len(self.groups)), len(self.groups))
+        self.groups.insert(i, g)
+        self._col.insertWidget(i, g)
+        self._stretch()
+
     def _stretch(self) -> None:
         """Each open group grows, but never past what it holds (_Group.cap):
         the room left goes to the ones with more to show — a «Nothing
@@ -131,6 +184,7 @@ class Studio(QWidget):
 
     def move(self, key: str, target) -> None:
         """``key`` into the group ``target`` (a _Group), or a new one (None)."""
+        was_out = self._dock_all()
         layout = [[k for k in g.keys if k != key] for g in self.groups]
         at = next(i for i, g in enumerate(self.groups) if key in g.keys)
         if target is None:
@@ -139,22 +193,29 @@ class Studio(QWidget):
             layout[self.groups.index(target)].append(key)
         folded = {g.keys[0] for g in self.groups if g.folded and g.keys and g.keys[0] != key}
         self._build([g for g in layout if g], folded)
+        for g in list(self.groups):              # out again, where they were
+            if g.keys and g.keys[0] in was_out and key not in g.keys:
+                g.set_floating(True, was_out[g.keys[0]], save=False)
         self.show_panel(key)
         self._save()
 
     def reset(self) -> None:
+        self._dock_all()
         QSettings().remove(KEY)
         self._build(self._factory)
 
     def show_panel(self, key: str) -> None:
-        """Bring ``key`` to the front of its group, unfolded."""
-        for g in self.groups:
+        """Bring ``key`` to the front of its group, unfolded (raised, when
+        the group is out as a window)."""
+        for g in self.groups + self.floating:
             if key in g.keys:
                 g.fold(False)
                 g.tabs.setCurrentIndex(g.keys.index(key))
+                if g.is_floating:
+                    g.raise_()
 
     def group_of(self, key: str):
-        return next((g for g in self.groups if key in g.keys), None)
+        return next((g for g in self.groups + self.floating if key in g.keys), None)
 
 
 class _Group(QFrame):
@@ -162,6 +223,7 @@ class _Group(QFrame):
         super().__init__(studio)
         self.setObjectName("grupo_paneles")
         self.studio, self.keys, self.folded = studio, list(keys), False
+        self.is_floating = False
         col = QVBoxLayout(self)
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(0)
@@ -179,12 +241,16 @@ class _Group(QFrame):
         h.addWidget(self.tabs, 1)
         self.b_fold = _button("▾", tr("Fold / unfold (double click on the row)"))
         self.b_fold.clicked.connect(lambda: self.fold(not self.folded))
+        self.b_float = _button("⧉", tr("Out as a window / dock back"))
+        self.b_float.setCheckable(True)
+        self.b_float.toggled.connect(lambda on: self.set_floating(on))
         self.b_menu = _button("⋯", tr("Panel and group options"))
         self.b_menu.setPopupMode(QToolButton.InstantPopup)
         self.menu = QMenu(self.b_menu)
         self.menu.aboutToShow.connect(self._fill_menu)
         self.b_menu.setMenu(self.menu)
         h.addWidget(self.b_fold)
+        h.addWidget(self.b_float)
         h.addWidget(self.b_menu)
         self.head.mouseDoubleClickEvent = lambda _e: self.fold(not self.folded)
         self.tabs.tabBarDoubleClicked.connect(lambda _i: self.fold(not self.folded))
@@ -209,6 +275,9 @@ class _Group(QFrame):
 
     def cap(self) -> None:
         """The most this group can use: its row and its panel in full."""
+        if self.is_floating:                  # a window: the user sizes it
+            self.setMaximumHeight(16777215)
+            return
         if self.folded:
             self.setMaximumHeight(self.head.sizeHint().height() + 2)
             return
@@ -223,8 +292,60 @@ class _Group(QFrame):
             self.cap()
         return False
 
+    def set_floating(self, on: bool, geometry=None, save: bool = True) -> None:
+        """Out as a window of its own, or back in its place."""
+        if on == self.is_floating:
+            return
+        st = self.studio
+        if on:
+            if self.folded:
+                self.fold(False, save=False)
+            st._take_out(self)
+            self.is_floating = True
+            self.setParent(st.window(), Qt.Tool)     # above IngeTrazo, its own frame
+            self.setWindowTitle(" · ".join(st._titles[k] for k in self.keys))
+            self.cap()
+            if geometry is None or not self.restoreGeometry(geometry):
+                w = max(280, st.width())
+                self.resize(w, max(240, min(520, self.sizeHint().height())))
+                at = st.mapToGlobal(st.rect().topLeft())
+                self.move(at.x() - w - 16, at.y() + 40)
+            self.show()
+        else:
+            self.is_floating = False
+            self.hide()
+            self.setParent(st)
+            st._bring_in(self)
+            self.show()
+        self.b_fold.setEnabled(not on)
+        self.b_float.blockSignals(True)
+        self.b_float.setChecked(on)
+        self.b_float.blockSignals(False)
+        if save:
+            st._save()
+
+    def closeEvent(self, ev) -> None:
+        # the window's ✕ docks the group back: a panel is never lost — but
+        # IngeTrazo closing is not the user docking it: it stays out
+        main = self.parentWidget()
+        if self.is_floating and main is not None and main.isVisible():
+            ev.ignore()
+            self.set_floating(False)
+            return
+        super().closeEvent(ev)
+
+    def moveEvent(self, ev) -> None:
+        super().moveEvent(ev)
+        if self.is_floating and self.isVisible():
+            self.studio._save()
+
+    def resizeEvent(self, ev) -> None:
+        super().resizeEvent(ev)
+        if self.is_floating and self.isVisible():
+            self.studio._save()
+
     def fold(self, on: bool, save: bool = True) -> None:
-        if on == self.folded:
+        if on == self.folded or (on and self.is_floating):
             return
         self.folded = on
         self.stack.setVisible(not on)
@@ -253,8 +374,13 @@ class _Group(QFrame):
                                            name=name, others=others),
                                         lambda g=g: self.studio.move(key, g))
             self.menu.addSeparator()
-        self.menu.addAction(tr("Fold this group") if not self.folded else tr("Unfold this group"),
-                            lambda: self.fold(not self.folded))
+        if not self.is_floating:
+            self.menu.addAction(tr("Fold this group") if not self.folded
+                                else tr("Unfold this group"),
+                                lambda: self.fold(not self.folded))
+        self.menu.addAction(tr("Dock this group back") if self.is_floating
+                            else tr("Out as a window"),
+                            lambda: self.set_floating(not self.is_floating))
         self.menu.addAction(tr("Reset the panels"), self.studio.reset)
 
 
