@@ -343,8 +343,14 @@ def apply_theme(app, mode: str | None = None) -> bool:
     if mode != SYSTEM:
         hints.setColorScheme(Qt.ColorScheme.Dark if dark
                              else Qt.ColorScheme.Light)
-    if app.style().name().lower() != "fusion":
-        app.setStyle("Fusion")
+    # Once: with an app stylesheet the style in force is Qt's stylesheet
+    # wrapper, whose name is not «fusion», and re-setting Fusion on every
+    # theme change re-polished every widget for nothing (a quarter of the
+    # switch time).
+    if not app.property("ingetrazo_fusion"):
+        if app.style().name().lower() != "fusion":
+            app.setStyle("Fusion")
+        app.setProperty("ingetrazo_fusion", True)
     global _active
     family = saved_family()
     if family == CLASSIC:

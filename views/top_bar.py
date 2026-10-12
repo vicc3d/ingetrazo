@@ -181,26 +181,32 @@ class _TopRow(QWidget):
 
 class _Stretch(QObject):
     """A corner widget gets its size hint; this one takes the whole row
-    right of ☰, so the capsule sits in the middle of the window."""
+    right of ☰, so the capsule sits in the middle of the window.
+
+    The room for ☰ comes from its title alone: measured from its laid-out
+    geometry it fed back on itself (a theme change → new font → the row
+    re-seated → ☰ in or out of the overflow «»» → a new width…) and froze
+    the program in an endless loop. Re-seating cannot re-enter either."""
 
     def __init__(self, row: _TopRow, menubar) -> None:
         super().__init__(menubar)
         self._row = row
+        self._busy = False
 
     def eventFilter(self, obj, ev) -> bool:
-        if ev.type() in (QEvent.Resize, QEvent.Show):
-            mb = obj
-            # Room for ☰ measured from its title, not from actionGeometry:
-            # once the row ate that room, ☰ went to the overflow «»» button
-            # and its geometry read 0, so the row kept all of it.
-            fm = mb.fontMetrics()
-            used = sum(max(mb.actionGeometry(a).width(),
-                           fm.horizontalAdvance(a.text()) + 32)
-                       for a in mb.actions())
-            want = max(200, mb.width() - used - 12)
-            if want != self._row._want:
+        if self._busy or ev.type() not in (QEvent.Resize, QEvent.Show):
+            return False
+        mb = obj
+        fm = mb.fontMetrics()
+        used = sum(fm.horizontalAdvance(a.text()) + 40 for a in mb.actions())
+        want = max(200, mb.width() - used - 12)
+        if want != self._row._want:
+            self._busy = True
+            try:
                 self._row._want = want
                 self._row.updateGeometry()
                 # re-seat it: QMenuBar re-reads the corner's size hint here
                 mb.setCornerWidget(self._row, Qt.TopRightCorner)
+            finally:
+                self._busy = False
         return False

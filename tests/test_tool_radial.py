@@ -11,12 +11,17 @@ from PySide6.QtWidgets import QApplication
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+# One application for the whole module, as the other test modules do: made
+# inside the fixture it was a local, collected after the first test, and
+# every later test (and test file) ran without one.
+_app = QApplication.instance() or QApplication([])
+
 
 @pytest.fixture
 def window(tmp_path, monkeypatch):
     QSettings.setDefaultFormat(QSettings.IniFormat)
     QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path))
-    app = QApplication.instance() or QApplication([])
+    app = _app
     from views.main_window import MainWindow
     win = MainWindow()
     win.resize(1200, 800)
@@ -25,6 +30,10 @@ def window(tmp_path, monkeypatch):
     yield win
     win._saved_version = win.viewport.scene.version    # no «save changes?» on close
     win.close()
+    # Destroyed, not just closed: a window left alive is re-polished by every
+    # later theme change (an app stylesheet now), and test_theme crawled.
+    win.deleteLater()
+    QApplication.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
 def _key(vp, kind, key=Qt.Key_V):
