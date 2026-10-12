@@ -269,11 +269,16 @@ class MainWindow(QMainWindow):
             self.insertToolBarBreak(tops[0])
         else:
             self.addToolBar(Qt.TopToolBarArea, self._tool_options)
-        # The Measurements box next to the cursor (views/cursor_box.py).
+        # The Measurements box next to the cursor (views/cursor_box.py), or
+        # as a command line under the model (views/command_line.py).
+        from views.command_line import CommandLine
         from views.cursor_box import CursorBox
         self._cursor_box = CursorBox(self.viewport)
-        self._cursor_box.enabled = str(QSettings().value(
-            "ui/measure_near_cursor", "1")) != "0"
+        self._command_line = CommandLine(self)
+        self.addToolBar(Qt.BottomToolBarArea, self._command_line)
+        self._measure_place = self._saved_measure_place()
+        self._cursor_box.enabled = self._measure_place == "cursor"
+        self._command_line.setVisible(self._measure_place == "command")
         self._build_tray()
         self._build_menubar()
         # The compact top bar: ☰ · document · workspaces (views/top_bar.py).
@@ -301,6 +306,8 @@ class MainWindow(QMainWindow):
         self._show_default_trays(st)
         self._place_new_toolbars(st)
         self._restore_tool_layout(st)
+        # a saved layout knows the command line too: the setting decides
+        self._command_line.setVisible(self._measure_place == "command")
         # Packed on the first show (see showEvent): the toolbars have no
         # geometry to read their order from until the window is laid out.
         self._toolbars_packed = False
@@ -1383,14 +1390,27 @@ class MainWindow(QMainWindow):
             self._tool_layout_actions[mode] = act
         self._tool_layout_actions[getattr(self, "_tool_layout", "both")].setChecked(True)
 
-        near = QAction(tr("Measurements next to the cursor"), self)
-        near.setCheckable(True)
-        near.setChecked(getattr(getattr(self, "_cursor_box", None), "enabled", True))
-        near.setStatusTip(tr("The Measurements box follows the cursor while "
-                             "you draw; off, it stays in the status bar."))
-        near.toggled.connect(self._set_measure_near_cursor)
-        window_menu.addAction(near)
-        self._act_measure_near_cursor = near
+        # Where the Measurements box is (the contest proposal's P2).
+        place_menu = window_menu.addMenu(tr("Measurements box"))
+        place_group = QActionGroup(self)
+        place_group.setExclusive(True)
+        self._measure_place_actions = {}
+        for place, label, tip in (
+                ("cursor", tr("Next to the cursor"),
+                 tr("The Measurements box follows the cursor while you draw.")),
+                ("command", tr("Command line"),
+                 tr("Under the model, as in AutoCAD: type values or commands "
+                    "(R, P, «push»…).")),
+                ("status", tr("In the status bar"),
+                 tr("The Measurements box at the bottom right, as it always was."))):
+            act = QAction(label, self)
+            act.setCheckable(True)
+            act.setStatusTip(tip)
+            act.setChecked(place == getattr(self, "_measure_place", "cursor"))
+            act.triggered.connect(lambda _c=False, p=place: self._set_measure_place(p))
+            place_group.addAction(act)
+            place_menu.addAction(act)
+            self._measure_place_actions[place] = act
 
         window_menu.addSeparator()
         prefs_action = QAction(tr("Preferences…"), self)
@@ -1704,7 +1724,7 @@ class MainWindow(QMainWindow):
                      if tb.isVisibleTo(self)]
             st.setValue("ui/immersive_shown", shown)
             for tb in self.findChildren(QToolBar):
-                if tb.objectName() != "tool_options":   # contextual: it stays
+                if tb.objectName() not in self._CONTEXT_BARS:   # they stay
                     tb.hide()
         elif prev == "immersive" and mode != "immersive":
             names = st.value("ui/immersive_shown")
@@ -1713,7 +1733,7 @@ class MainWindow(QMainWindow):
             if not names:
                 names = [tb.objectName() for tb in self.toolbars.values()]
             for tb in self.findChildren(QToolBar):
-                if tb.objectName() in names:
+                if tb.objectName() in names and tb.objectName() not in self._CONTEXT_BARS:
                     tb.show()
         self._tool_layout = mode
         st.setValue("ui/tool_layout", mode)
@@ -1746,7 +1766,7 @@ class MainWindow(QMainWindow):
         self._tool_layout = mode
         if mode == "immersive":
             for tb in self.findChildren(QToolBar):
-                if tb.objectName() != "tool_options":
+                if tb.objectName() not in self._CONTEXT_BARS:
                     tb.hide()
         for radial in (getattr(self, "_tool_radial", None),
                        getattr(self, "_context_radial", None)):
@@ -2462,9 +2482,10 @@ class MainWindow(QMainWindow):
                    else getattr(tool, "vcb_label", None)) if tool is not None \
             else None
         box = getattr(self, "_cursor_box", None)
-        near = box is not None and box.enabled
-        # Next to the cursor (the contest proposal's P2) the status bar's
-        # box steps aside: one reading, where the eye is.
+        line = getattr(self, "_command_line", None)
+        near = getattr(self, "_measure_place", "status") != "status"
+        # Next to the cursor or on the command line (the contest proposal's
+        # P2) the status bar's box steps aside: one reading, where the eye is.
         self._vcb_name.setVisible(caption is not None and not near)
         self._vcb_value.setVisible(caption is not None and not near)
         opts = getattr(self, "_tool_options", None)
@@ -2473,6 +2494,8 @@ class MainWindow(QMainWindow):
                 box.show_reading(None, "", False)
             if opts is not None:
                 opts.refresh(None, "", False)
+            if line is not None:
+                line.refresh(None, "", False)
             return
         self._vcb_name.setText(tr(caption))
         if self._vcb_buffer:
@@ -2485,15 +2508,42 @@ class MainWindow(QMainWindow):
             box.show_reading(tr(caption), self._vcb_value.text(), bool(self._vcb_buffer))
         if opts is not None:
             opts.refresh(caption, self._vcb_value.text(), bool(self._vcb_buffer))
+        if line is not None:
+            line.refresh(caption, self._vcb_value.text(), bool(self._vcb_buffer))
 
-    def _set_measure_near_cursor(self, on: bool) -> None:
-        """Window ▸ Measurements next to the cursor (on) or in the status
-        bar (off, the box as it always was)."""
-        QSettings().setValue("ui/measure_near_cursor", "1" if on else "0")
+    #: bars that follow the tool or the setting, not the toolbar layout
+    _CONTEXT_BARS = ("tool_options", "command_line")
+    _MEASURE_PLACES = ("cursor", "command", "status")
+
+    @staticmethod
+    def _saved_measure_place() -> str:
+        st = QSettings()
+        place = str(st.value("ui/measure_place", "") or "")
+        if place in MainWindow._MEASURE_PLACES:
+            return place
+        # before the command line: a yes/no for «next to the cursor»
+        return "status" if str(st.value("ui/measure_near_cursor", "1")) == "0" else "cursor"
+
+    def _set_measure_place(self, place: str) -> None:
+        """Window ▸ Measurements box ▸ next to the cursor, command line, or
+        in the status bar (the box as it always was)."""
+        if place not in self._MEASURE_PLACES:
+            place = "cursor"
+        self._measure_place = place
+        QSettings().setValue("ui/measure_place", place)
         box = getattr(self, "_cursor_box", None)
         if box is not None:
-            box.enabled = on
+            box.enabled = place == "cursor"
+        line = getattr(self, "_command_line", None)
+        if line is not None:
+            line.setVisible(place == "command")
+        act = getattr(self, "_measure_place_actions", {}).get(place)
+        if act is not None and not act.isChecked():
+            act.setChecked(True)
         self._refresh_vcb()
+
+    def _set_measure_near_cursor(self, on: bool) -> None:
+        self._set_measure_place("cursor" if on else "status")
 
     # ---- Tool routing -------------------------------------------------------
     def _activate_tool(self, key: str) -> None:

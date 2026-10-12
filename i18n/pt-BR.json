@@ -2494,5 +2494,15 @@
  "Actions": "Ações",
  "Tool options": "Opções da ferramenta",
  "From the centre": "A partir do centro",
- "Always square": "Quadrado"
+ "Always square": "Quadrado",
+ "Command line": "Linha de comando",
+ "Command:": "Comando:",
+ "type a value or a command": "digite um valor ou um comando",
+ "Unknown command: {text}": "Comando desconhecido: {text}",
+ "Measurements box": "Caixa de medidas",
+ "Next to the cursor": "Junto ao cursor",
+ "In the status bar": "Na barra de status",
+ "The Measurements box follows the cursor while you draw.": "A caixa de medidas segue o cursor enquanto você desenha.",
+ "Under the model, as in AutoCAD: type values or commands (R, P, «push»…).": "Sob o modelo, como no AutoCAD: digite valores ou comandos (R, P, «empurrar»…).",
+ "The Measurements box at the bottom right, as it always was.": "A caixa de medidas no canto inferior direito, como sempre."
 }

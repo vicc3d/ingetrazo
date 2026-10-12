@@ -104,3 +104,10 @@ QToolBar#tool_options QCheckBox::indicator { width: 12px; height: 12px; backgrou
     border: 1px solid $texto_2; border-radius: 3px; }
 QToolBar#tool_options QCheckBox::indicator:hover { border-color: $texto; }
 QToolBar#tool_options QCheckBox::indicator:checked { background: $acento; border-color: $acento; }
+
+/* the command line (views/command_line.py): the Measurements box as AutoCAD's */
+QToolBar#command_line { background: $fondo; border-top: 1px solid $borde; padding: 2px 4px; }
+QLabel#linea_historial { color: $texto_2; font-size: ${pequena}px; }
+QLabel#linea_pregunta { color: $texto; font-weight: $peso_titulo; }
+QLineEdit#linea_campo { padding: 3px 8px; }
+QLineEdit#linea_campo[tecleando="true"] { border: 1px solid $acento; background: $acento_suave; }

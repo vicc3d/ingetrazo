@@ -174,7 +174,7 @@ from PySide6.QtWidgets import QToolBar  # noqa: E402
 def _shown(win):
     # the tool options bar is contextual, not a toolbar: it stays (own test)
     return {tb.objectName() for tb in win.findChildren(QToolBar)
-            if tb.isVisibleTo(win) and tb.objectName() != "tool_options"}
+            if tb.isVisibleTo(win) and tb.objectName() not in ("tool_options", "command_line")}
 
 
 def test_immersive_hides_the_toolbars_and_brings_the_same_back(window):
@@ -369,3 +369,77 @@ def test_options_bar_stays_in_immersive_mode(window):
     QApplication.processEvents()
     assert _options_bar(window).isVisible()
     window._set_tool_layout("both", announce=False)
+
+
+# ---- the command line (views/command_line.py) ---------------------------------
+
+def test_command_line_is_hidden_until_chosen(window):
+    assert not window._command_line.isVisible()
+    window._set_measure_place("command")
+    QApplication.processEvents()
+    assert window._command_line.isVisible()
+    assert not window._cursor_box.enabled
+    assert not window._vcb_value.isVisible()
+    window._set_measure_place("cursor")
+    assert not window._command_line.isVisible()
+
+
+def test_command_line_prompt_follows_the_tool(window):
+    window._set_measure_place("command")
+    window._activate_tool("rectangle")
+    line = window._command_line
+    assert "Dimensions" in line.prompt.text()
+    assert "Command:" in line.history.text()
+
+
+def test_command_line_mirrors_typing_over_the_model(window):
+    window._set_measure_place("command")
+    window._activate_tool("line")
+    window._vcb_buffer = "2,5"
+    window._refresh_vcb()
+    assert window._command_line.field.text() == "2,5"
+
+
+def test_command_line_runs_a_command_by_its_key(window):
+    window._set_measure_place("command")
+    window._activate_tool("select")
+    line = window._command_line
+    line.field.setText("R")
+    line._enter()
+    assert _active(window) == "rectangle"
+
+
+def test_command_line_sends_numbers_to_the_tool(window, monkeypatch):
+    window._set_measure_place("command")
+    window._activate_tool("rectangle")
+    got = []
+    monkeypatch.setattr(window.viewport, "_handle_value_key",
+                        lambda ev: got.append(window.viewport._value_buffer) or True)
+    line = window._command_line
+    line.field.setText("4;3")
+    line._enter()
+    assert got == ["4;3"]
+
+
+def test_command_line_says_when_it_does_not_know(window):
+    window._set_measure_place("command")
+    line = window._command_line
+    line.field.setText("zzqqxx")
+    line._enter()
+    assert "zzqqxx" in line.history.text()
+
+
+def test_command_line_stays_in_immersive_mode(window):
+    window._set_measure_place("command")
+    window._set_tool_layout("immersive", announce=False)
+    QApplication.processEvents()
+    assert window._command_line.isVisible()
+    window._set_tool_layout("both", announce=False)
+    assert window._command_line.isVisible()
+
+
+def test_old_near_cursor_setting_still_counts(window):
+    window._set_measure_near_cursor(False)
+    assert window._measure_place == "status"
+    window._set_measure_near_cursor(True)
+    assert window._measure_place == "cursor"
