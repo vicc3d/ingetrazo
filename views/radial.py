@@ -185,6 +185,14 @@ class RadialMenu(QWidget):
         inner = QRectF(o.x() - _R_IN, o.y() - _R_IN, 2 * _R_IN, 2 * _R_IN)
         small = QFont(self.font())
         small.setPixelSize(max(9, self.font().pixelSize() - 2) if self.font().pixelSize() > 0 else 10)
+        # a soft shadow under the ring and the hub: it floats over the model
+        # (drawn once, then only copied: views/shadow.py)
+        from PySide6.QtCore import QSize
+        from views import shadow
+        half = _R_OUT + shadow.REACH + 4
+        pm = shadow.pixmap(("radial", _R_IN, _R_OUT), QSize(2 * half, 2 * half),
+                           lambda q: _ring_shadow(q, QPointF(half, half)))
+        p.drawPixmap(QPointF(o.x() - half, o.y() - half), pm)
         for i, item in enumerate(self.items):
             start = 90 - i * 45 - 22.5 + _GAP_DEG / 2      # Qt: degrees, counter-clockwise
             span = 45 - _GAP_DEG
@@ -302,3 +310,23 @@ class ContextRadial(RadialMenu):
     def _title(self) -> str:
         from core.i18n import tr
         return tr("Actions")
+
+
+def _ring_shadow(p, o: QPointF) -> None:
+    """The ring's and the hub's shadow around centre ``o``, only where it
+    falls outside them — not through the gaps between the sectors."""
+    from PySide6.QtGui import QPainterPath
+    from views import shadow
+    outer = QRectF(o.x() - _R_OUT, o.y() - _R_OUT, 2 * _R_OUT, 2 * _R_OUT)
+    inner = QRectF(o.x() - _R_IN, o.y() - _R_IN, 2 * _R_IN, 2 * _R_IN)
+    ring = QPainterPath()
+    ring.addEllipse(outer)
+    ring.addEllipse(o, _R_IN - 6, _R_IN - 6)              # the hub
+    out = QPainterPath()
+    out.addRect(QRectF(0, 0, 2 * o.x(), 2 * o.y()))
+    disk, hole, hub = QPainterPath(), QPainterPath(), QPainterPath()
+    disk.addEllipse(outer)
+    hole.addEllipse(inner)
+    hub.addEllipse(o, _R_IN - 6, _R_IN - 6)
+    p.setClipPath(out.subtracted(disk).united(hole.subtracted(hub)))
+    shadow.paint(p, ring)

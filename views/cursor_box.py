@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
 
 _OFFSET = QPoint(18, 16)     # down-right of the pointer's tip, clear of it
 
@@ -59,8 +59,27 @@ class CursorBox(QFrame):
         self._inside = False      # the pointer is over the model
         self._pos = QPoint()
         self._typing = None
+        # its soft shadow (views/shadow.py): a layer just under it
+        self._shadow = _Shadow(viewport, self)
         self.hide()
         viewport.installEventFilter(_Follower(self, viewport))
+
+    # the shadow follows the box: shown, hidden, moved and sized with it
+    def showEvent(self, ev) -> None:
+        super().showEvent(ev)
+        self._shadow.track()
+
+    def hideEvent(self, ev) -> None:
+        super().hideEvent(ev)
+        self._shadow.hide()
+
+    def moveEvent(self, ev) -> None:
+        super().moveEvent(ev)
+        self._shadow.track()
+
+    def resizeEvent(self, ev) -> None:
+        super().resizeEvent(ev)
+        self._shadow.track()
 
     def show_reading(self, caption, value: str, typing: bool) -> None:
         """Called from MainWindow._refresh_vcb with what the status bar box
@@ -117,3 +136,48 @@ class _Follower(QObject):
         elif t in (QEvent.Leave, QEvent.Hide):
             self._box.leave()
         return False
+
+
+class _Shadow(QWidget):
+    """The box's soft shadow, a sibling just under it: the box is a styled
+    frame and cannot paint outside itself."""
+
+    def __init__(self, viewport, box) -> None:
+        super().__init__(viewport)
+        self._box = box
+        self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+        self.setAttribute(Qt.WA_NoSystemBackground, True)
+        self.setFocusPolicy(Qt.NoFocus)
+        self.hide()
+
+    def track(self) -> None:
+        from views import shadow
+        if not self._box.isVisible():
+            self.hide()
+            return
+        m = shadow.REACH + 2
+        r = self._box.geometry().adjusted(-m, -m, m, m + int(shadow.DROP.y()))
+        self.setGeometry(r)
+        self.stackUnder(self._box)
+        self.show()
+        self.update()
+
+    def paintEvent(self, _ev) -> None:
+        from PySide6.QtCore import QRectF
+        from PySide6.QtGui import QPainter, QPainterPath
+        from views import shadow
+        from views.theme import tokens
+        m = shadow.REACH + 2
+        w, h = self._box.width(), self._box.height()
+        radius = float(tokens().get("r_panel", 3) or 3)
+
+        def draw(q):
+            path = QPainterPath()
+            path.addRoundedRect(QRectF(m, m, w, h), radius, radius)
+            shadow.paint(q, path)
+
+        # drawn once per size, then only copied (views/shadow.py)
+        pm = shadow.pixmap(("caja", w, h, radius), self.size(), draw)
+        p = QPainter(self)
+        p.drawPixmap(0, 0, pm)
+        p.end()
