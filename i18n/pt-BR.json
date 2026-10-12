@@ -2517,5 +2517,14 @@
  "Hide instead": "Ocultar em vez de apagar",
  "Out as a window / dock back": "Destacar como janela / acoplar de volta",
  "Dock this group back": "Acoplar este grupo de volta",
- "Out as a window": "Destacar como janela"
+ "Out as a window": "Destacar como janela",
+ "A plain colour for the library": "Uma cor lisa para a biblioteca",
+ "An image file as a texture": "Uma imagem como textura",
+ "Save the current look as a style of your own": "Salvar a aparência atual como um estilo próprio",
+ "Delete this style of your own": "Excluir este estilo próprio",
+ "Take the IFC tag off the selection": "Remover a etiqueta IFC da seleção",
+ "Location": "Localização",
+ "Orientation": "Orientação",
+ "Map": "Mapa",
+ "Delete every loaded survey point (Ctrl+Z brings them back)": "Apagar todos os pontos carregados (Ctrl+Z os recupera)"
 }

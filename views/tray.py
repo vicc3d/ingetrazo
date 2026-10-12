@@ -507,8 +507,69 @@ class BaseMapPanel(QWidget):
         theme_style(self._attribution, "color:{muted}; font-size:10px; margin-top:4px;")
         grid.addWidget(self._attribution, 18, 0, 1, 2)
 
+        self._regroup(grid)
         self._restore_saved_source()
         self._sync_from_scene()
+
+    def _regroup(self, grid) -> None:
+        """The same controls, in three sections (the contest proposal: one
+        form mixed where the project is, which way it faces and how the
+        map looks, with three full-width buttons stacked in the middle and
+        the way in — Search location — half-way down):
+
+        Location · Search + Go, then the coordinates;
+        Orientation · North and Straighten;
+        Map · source, zoom, show, opacity, relief, survey, layer.
+
+        Only where each control sits changes: built above as ever, then
+        moved here row by row."""
+        old = {}                                 # (row, col) → widget
+        for r in range(grid.rowCount()):
+            for c in range(2):
+                item = grid.itemAtPosition(r, c)
+                if item is not None and item.widget() is not None:
+                    old.setdefault((r, c), item.widget())
+        for w in set(old.values()):
+            grid.removeWidget(w)
+        go_row = QWidget()
+        h = FlowLayout(go_row, spacing=4)     # wraps in a narrow tray
+        h.setContentsMargins(0, 0, 0, 0)
+        h.addWidget(self._find)
+        h.addWidget(self._go)
+        row = 0
+
+        def put(*cells):
+            nonlocal row
+            if len(cells) == 1:
+                grid.addWidget(cells[0], row, 0, 1, 2)
+            else:
+                for c, w in enumerate(cells):
+                    if w is not None:
+                        grid.addWidget(w, row, c)
+            row += 1
+
+        put(_heading(tr("Location")))
+        put(go_row)
+        put(old.get((2, 0)), self._coord_mode)
+        for r in (3, 4, 5, 6, 7):                # lat, lon / UTM zone, E, N
+            put(old.get((r, 0)), old.get((r, 1)))
+        put(_heading(tr("Orientation")))
+        put(self._north_label, self._north)
+        straighten_row = QWidget()            # its own width, both columns:
+        fl = FlowLayout(straighten_row, spacing=4)   # in one it set the
+        fl.setContentsMargins(0, 0, 0, 0)            # tray's minimum width
+        fl.addWidget(self._straighten)
+        put(straighten_row)
+        put(_heading(tr("Map")))
+        put(old.get((0, 0)), self._source)
+        put(None, self._remove_btn)
+        put(old.get((10, 0)), self._zoom)
+        put(self._show)
+        put(self._opacity_label, self._opacity)
+        put(self._terrain3d)
+        put(self._photo_mesh)
+        put(old.get((17, 0)), self._photo_layer)
+        put(self._attribution)
 
     # ---- Source -------------------------------------------------------------
     def _current_source(self):
@@ -1058,6 +1119,16 @@ class ComponentsPanel(QWidget):
         self._window = window
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 6, 8, 8)
+        # "In model" first, then the Library to insert from — the order the
+        # Materials panel has (the contest proposal: one system per panel)
+        lay.addWidget(_heading(tr("In model")))
+        self._in_model = QListWidget()
+        self._in_model.setToolTip(tr(
+            "Components placed in this drawing — click one to select its "
+            "copies"))
+        self._in_model.itemClicked.connect(self._select_component)
+        lay.addWidget(self._in_model)
+        lay.addWidget(_heading(tr("Library")))
         grid = FlowLayout(spacing=4)
         res = app_root() / "resources" / "components"
         import json as _json
@@ -1104,25 +1175,22 @@ class ComponentsPanel(QWidget):
         more.setToolTip(tr(
             "Browse the online library and download a model as a component"))
         more.clicked.connect(window._on_open_library)
-        lay.addWidget(more)
         custom = QPushButton(tr("Face-me image (PNG)…"))
         custom.setToolTip(tr(
             "Insert your own cutout PNG at real height, always facing "
             "the camera"))
         custom.clicked.connect(window._on_insert_faceme_image)
-        lay.addWidget(custom)
-
-        # "In model": what THIS drawing contains, the way a components
-        # tray usually lists it. The grid above is a library to insert
+        # rare and in need of their words: text, but a row of two under the
+        # library they add to, not two bars the panel's width
+        row = FlowLayout(spacing=4)
+        row.addWidget(more)
+        row.addWidget(custom)
+        lay.addLayout(row)
+        lay.addStretch(1)
+        # "In model" (above): what THIS drawing contains, the way a
+        # components tray usually lists it. The grid is a library to insert
         # from; it says nothing about what you already have, which is what
         # you actually look for when you want to find or re-place a piece.
-        lay.addWidget(QLabel(f"<b>{tr('In model')}</b>"))
-        self._in_model = QListWidget()
-        self._in_model.setToolTip(tr(
-            "Components placed in this drawing — click one to select its "
-            "copies"))
-        self._in_model.itemClicked.connect(self._select_component)
-        lay.addWidget(self._in_model)
         self.refresh_in_model()
 
     def _components_in_model(self) -> list:
@@ -1148,7 +1216,9 @@ class ComponentsPanel(QWidget):
             item.setData(Qt.UserRole, gs)
             self._in_model.addItem(item)
         if self._in_model.count() == 0:
-            self._in_model.addItem(QListWidgetItem(tr("No components yet")))
+            empty = QListWidgetItem(tr("No components yet"))
+            empty.setFlags(Qt.NoItemFlags)       # an empty state, not a row
+            self._in_model.addItem(empty)
         fit_rows(self._in_model, max_rows=12)
 
     def _select_component(self, item) -> None:
@@ -1227,10 +1297,14 @@ class PartsPanel(QWidget):
             "Copy the parts as a table (quantity, parts, material, length, "
             "width, thickness) — pastes into a spreadsheet"))
         self._copy_btn.clicked.connect(self._on_copy)
+        # together, left — they sat at the two ends of the row, disabled,
+        # under «Select a component…»; with nothing to act on they hide
+        from PySide6.QtWidgets import QWidget as _Row
+        self._actions = _Row()
+        row = FlowLayout(self._actions, spacing=4)
         row.addWidget(self._split_btn)
-        row.addStretch(1)
         row.addWidget(self._copy_btn)
-        lay.addLayout(row)
+        lay.addWidget(self._actions)
         self._by_material, by_material_row = _wrapping_check(
             tr("Count identical parts only when the material matches too"))
         self._by_material.setChecked(True)
@@ -1243,7 +1317,7 @@ class PartsPanel(QWidget):
         self._explode_box = _W()
         ex = QVBoxLayout(self._explode_box)
         ex.setContentsMargins(0, 6, 0, 0)
-        ex.addWidget(QLabel(f"<b>{tr('Exploded view')}</b>"))
+        ex.addWidget(_heading(tr("Exploded view")))
         top = QHBoxLayout()
         self._explode_mode = QComboBox()
         for key, label in (("outward", tr("Outward")),
@@ -1386,6 +1460,9 @@ class PartsPanel(QWidget):
             Qt.Checked if hidden == 0 else
             Qt.Unchecked if hidden == len(self._rows) else Qt.PartiallyChecked)
         self._all_visible.setVisible(bool(kids))
+        self._actions.setVisible(cont is not None)
+        # nothing to show: the sentence says so, quietly (an empty state)
+        theme_style(self._title, "color:{muted};" if cont is None else "")
         if cont is None:
             self._title.setText(tr(
                 "Select a component to see its parts."))
@@ -1745,7 +1822,7 @@ class MaterialsPanel(QWidget):
         root.addWidget(self._heading(tr("Library")))
         self._fill_library_categories(root)
 
-        btns = FlowLayout(spacing=4)         # wraps in a narrow tray
+        btns = FlowLayout(spacing=2)         # wraps in a narrow tray
         add_color = QPushButton(tr("+ Color…"))
         add_color.clicked.connect(self._add_color)
         add_tex = QPushButton(tr("+ Texture…"))
@@ -1753,9 +1830,12 @@ class MaterialsPanel(QWidget):
         purge = QPushButton(tr("Purge"))
         purge.setToolTip(tr("Delete every material no face wears"))
         purge.clicked.connect(self._on_purge)
-        btns.addWidget(add_color)
-        btns.addWidget(add_tex)
-        btns.addWidget(purge)
+        add_color.setToolTip(tr("A plain colour for the library"))
+        add_tex.setToolTip(tr("An image file as a texture"))
+        btns.addWidget(_action(add_color, "add-color"))
+        btns.addWidget(_action(add_tex, "add-texture"))
+        btns.addWidget(_danger_gap())
+        btns.addWidget(_action(_danger(purge), "purge", danger=True))
         root.addLayout(btns)
         root.addStretch(1)
 
@@ -2478,7 +2558,20 @@ class StylesPanel(QWidget):
 
         self._combo = QComboBox()
         self._combo.activated.connect(self._on_pick)
-        grid.addWidget(self._combo, 0, 0, 1, 2)
+        # the style list and its own + / − beside it, as presets go
+        # (the contest proposal's panel buttons; they sat under the form)
+        top = QHBoxLayout()
+        top.setSpacing(2)
+        top.addWidget(self._combo, 1)
+        save_btn = QPushButton(tr("Save style…"))
+        save_btn.setToolTip(tr("Save the current look as a style of your own"))
+        save_btn.clicked.connect(self._on_save)
+        self._del_btn = QPushButton(tr("Delete"))
+        self._del_btn.setToolTip(tr("Delete this style of your own"))
+        self._del_btn.clicked.connect(self._on_delete)
+        top.addWidget(_action(save_btn, "add"))
+        top.addWidget(_action(self._del_btn, "remove"))
+        grid.addLayout(top, 0, 0, 1, 2)
 
         grid.addWidget(QLabel(tr("Face mode:")), 1, 0)
         self._mode = QComboBox()
@@ -2537,14 +2630,6 @@ class StylesPanel(QWidget):
                                     "section_fill_color")
         grid.addWidget(self._fill_c, 9, 1)
 
-        row = QHBoxLayout()
-        save_btn = QPushButton(tr("Save style…"))
-        save_btn.clicked.connect(self._on_save)
-        row.addWidget(save_btn)
-        self._del_btn = QPushButton(tr("Delete"))
-        self._del_btn.clicked.connect(self._on_delete)
-        row.addWidget(self._del_btn)
-        grid.addLayout(row, 10, 0, 1, 2)
 
         self.refresh()
 
@@ -3228,6 +3313,52 @@ class _ScrollAnchor(QObject):
         return False
 
 
+def _action(button, key: str, danger: bool = False):
+    """A list action as an icon (resources/icons/ui/<key>.svg): its name
+    goes to the tooltip, ahead of what was already said there. The rule of
+    the contest proposal: frequent, universal actions on a list as icons;
+    rare ones keep their text."""
+    from views.icons import ui_icon
+    icon = ui_icon(key, danger=danger)
+    if icon.isNull():
+        return button                       # no drawn icon: the text stays
+    name = button.text().replace("&", "").strip()
+    tip = button.toolTip()
+    button.setToolTip(f"<b>{name}</b>" + (f"<br>{tip}" if tip else ""))
+    button.setAccessibleName(name)
+    button.setText("")
+    button.setIcon(icon)
+    button.setProperty("ui_icon", key)      # re-tinted on a theme change
+    button.setProperty("ui_danger", danger)
+    button.setProperty("rol", "icono_peligro" if danger else "icono")
+    return button
+
+
+def _heading(text: str) -> QLabel:
+    """A section heading inside a panel («In model», «Library», «Exploded
+    view»): small and muted, the same in every panel (it was bold text in
+    some and this in Materials)."""
+    lbl = QLabel(text)
+    theme_style(lbl, "color:{muted}; margin-top:6px; font-size:11px;")
+    return lbl
+
+
+def _danger(button):
+    """A button that deletes for good (Purge): the danger colour, set apart
+    from the ones that add or edit (the contest proposal: one weight per
+    kind of button — M2, «Purge aparte»). Its confirmation stays."""
+    button.setProperty("rol", "peligro")
+    return button
+
+
+def _danger_gap():
+    """The space that sets a danger button apart from its row."""
+    gap = QWidget()
+    gap.setFixedWidth(12)
+    gap.setFixedHeight(1)
+    return gap
+
+
 def _wrapping_check(text: str):
     """A check box whose text wraps: ``(checkbox, row widget)``. A long
     QCheckBox label is one line and sets the tray's minimum width; here the
@@ -3320,11 +3451,12 @@ class LayersPanel(QWidget):
         assign_btn.clicked.connect(self._on_assign)
         # A flow, not a row: the four buttons wrap when the tray is narrow
         # instead of setting the whole right-hand dock area's minimum width.
-        row = FlowLayout(spacing=4)
-        row.addWidget(add_btn)
-        row.addWidget(del_btn)
-        row.addWidget(purge_btn)
-        row.addWidget(assign_btn)
+        row = FlowLayout(spacing=2)
+        row.addWidget(_action(add_btn, "add"))
+        row.addWidget(_action(del_btn, "remove"))
+        row.addWidget(_action(assign_btn, "assign"))
+        row.addWidget(_danger_gap())
+        row.addWidget(_action(_danger(purge_btn), "purge", danger=True))
         lay.addLayout(row)
         self.refresh()
 
@@ -3526,10 +3658,10 @@ class ScenesPanel(QWidget):
         del_btn = QPushButton(tr("−"))
         del_btn.setToolTip(tr("Delete the selected scene"))
         del_btn.clicked.connect(self._on_delete)
-        row = FlowLayout(spacing=4)          # wraps in a narrow tray (see Layers)
-        row.addWidget(add_btn)
-        row.addWidget(upd_btn)
-        row.addWidget(del_btn)
+        row = FlowLayout(spacing=2)          # wraps in a narrow tray (see Layers)
+        row.addWidget(_action(add_btn, "add"))
+        row.addWidget(_action(del_btn, "remove"))
+        row.addWidget(_action(upd_btn, "update"))
         lay.addLayout(row)
         self.refresh()
 
@@ -3653,8 +3785,10 @@ class BimPanel(QWidget):
         tag_btn.clicked.connect(self._on_tag)
         untag_btn = QPushButton(tr("Untag"))
         untag_btn.clicked.connect(self._on_untag)
-        btns.addWidget(tag_btn)
-        btns.addWidget(untag_btn)
+        untag_btn.setToolTip(tr("Take the IFC tag off the selection"))
+        btns.setSpacing(2)
+        btns.addWidget(_action(tag_btn, "tag"))
+        btns.addWidget(_action(untag_btn, "untag"))
         btns.addStretch(1)
         lay.addLayout(btns)
 
@@ -3919,9 +4053,11 @@ class SurveyPointsPanel(QWidget):
             "Survey CSV in UTM: point, north, east, elevation, description"))
         imp.clicked.connect(self._on_import)
         clear = QPushButton(tr("Clear"))
+        clear.setToolTip(tr("Delete every loaded survey point (Ctrl+Z brings them back)"))
         clear.clicked.connect(self._on_clear)
         row.addWidget(imp)
-        row.addWidget(clear)
+        row.addWidget(_danger_gap())
+        row.addWidget(_danger(clear))           # it deletes: apart, in danger
         row.addStretch(1)
         lay.addLayout(row)
         self.refresh()
@@ -4019,8 +4155,20 @@ class GeorefTray(QDockWidget):
                          | QDockWidget.DockWidgetClosable)
         self.base_map = BaseMapPanel(window)
         self.survey = SurveyPointsPanel(window)
-        self.setWidget(_scrolled([(tr("Base map"), self.base_map),
-                                  (tr("Survey points"), self.survey)]))
+        sections = [(tr("Base map"), self.base_map),
+                    (tr("Survey points"), self.survey)]
+        from views import studio
+        if studio.enabled():
+            # the same studio groups as the Properties tray (views/studio.py)
+            self.studio = studio.Studio(
+                [("base_map", sections[0][0], self.base_map),
+                 ("survey", sections[1][0], self.survey)],
+                factory=[["base_map"], ["survey"]],
+                key="ui/studio_tray/terrain")
+            self.studio.setMinimumWidth(240)
+            self.setWidget(self.studio)
+        else:
+            self.setWidget(_scrolled(sections))
 
     def on_scene_changed(self) -> None:
         self.base_map.on_scene_changed()

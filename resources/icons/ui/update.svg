@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- update · PROVISIONAL (Claude): la escena (marco) toma la vista actual (punto) -->
+  <rect x="2.5" y="3.5" width="12" height="9" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="8.5" cy="8" r="1" fill="#FF0000"/>
+  <path d="M5.5,6.5L5.5,5.5L6.5,5.5M10.5,5.5L11.5,5.5L11.5,6.5M11.5,9.5L11.5,10.5L10.5,10.5M6.5,10.5L5.5,10.5L5.5,9.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

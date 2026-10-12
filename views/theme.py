@@ -323,6 +323,10 @@ def _redraw_icons(app) -> None:
             key = obj.property("icon_key")
             if key:
                 obj.setIcon(tool_icon(str(key)))
+            ui = obj.property("ui_icon")         # the panels' action icons
+            if ui:
+                from views.icons import ui_icon
+                obj.setIcon(ui_icon(str(ui), danger=bool(obj.property("ui_danger"))))
 
 
 # ---- applying ---------------------------------------------------------------

@@ -1871,6 +1871,34 @@ def _render_svg_icon(main, small, ink: str, acc: str) -> QIcon:
     return icon
 
 
+# ---- Interface icons (the panels' actions) ----------------------------------------
+# resources/icons/ui/<key>.svg on a 16 px grid, the same two inks: add,
+# remove, assign, update, purge… — the contest proposal's rule: an action
+# on a list that is frequent and universal shows as an icon (its name in
+# the tooltip); a rare one, or one that needs explaining, keeps its text.
+
+_ui_cache: dict = {}
+
+
+def ui_icon(key: str, danger: bool = False) -> QIcon:
+    """The panel action icon ``key``, in the palette's ink — or in the
+    danger colour (Purge). A null icon when there is no file."""
+    from core.paths import app_root
+    path = app_root() / "resources" / "icons" / "ui" / f"{key}.svg"
+    if not path.exists():
+        return QIcon()
+    ink = _ink().name()
+    if danger:
+        from views.theme import tokens
+        ink = tokens().get("peligro") or "#c0392b"
+    acc = _accent().name()
+    cached = _ui_cache.get((key, ink, acc))
+    if cached is None:
+        cached = _render_svg_icon(path, None, ink, acc)
+        _ui_cache[(key, ink, acc)] = cached
+    return cached
+
+
 def tool_icon(key: str) -> QIcon:
     """:class:`QIcon` for a tool/nav ``key``: its drawn SVG when there is
     one (see above), else the programmatic drawing (null if unknown)."""

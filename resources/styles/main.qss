@@ -47,7 +47,7 @@ QTabBar::tab:selected { color: $texto; border-bottom: 2px solid $texto; font-wei
 QTabWidget::pane { border: none; border-top: 1px solid $borde; }
 
 /* buttons: secondary by default; the primary one is the exception */
-QPushButton { background: transparent; color: $texto; border: 1px solid $borde;
+QPushButton { background: transparent; color: $texto; border: 1px solid $linea;
     border-radius: ${r_control}px; padding: 3px 12px; }
 QPushButton:hover { background: $hover; }
 QPushButton:pressed { background: $presionado; }
@@ -128,3 +128,21 @@ QToolButton#boton_grupo::menu-indicator { image: none; width: 0; }
 QScrollArea#pagina_panel { background: transparent; border: none; }
 QScrollArea#pagina_panel > QWidget > QWidget { background: transparent; }
 QToolButton#boton_grupo:checked { color: $acento; background: $acento_suave; border-radius: ${r_control}px; }
+
+/* the tray tabs (Properties · BIM · Terrain · Render) on the same band as
+   the tool options bar beside them: one height, one background, the lines
+   meeting (Victor, 12-10). 35 px = the options bar (views/tool_options.py). */
+QMainWindow > QTabBar { background: $elevada; border-top: 1px solid $linea; border-bottom: 1px solid $borde; }
+QMainWindow > QTabBar::tab { height: 22px; padding: 6px 12px 5px 12px; }
+
+/* a button that deletes for good (Purge, views/tray.py _danger) */
+QPushButton[rol="peligro"] { color: $peligro; }
+QPushButton[rol="peligro"]:hover { background: $peligro; border-color: $peligro; color: $fondo; }
+QPushButton[rol="peligro"]:pressed { background: $peligro; color: $fondo; }
+
+/* a list action as an icon (views/tray.py _action): square, quiet until hovered */
+QPushButton[rol="icono"], QPushButton[rol="icono_peligro"] {
+    background: transparent; border: 1px solid transparent; padding: 4px; min-width: 0; }
+QPushButton[rol="icono"]:hover { background: $hover; border-color: $linea; }
+QPushButton[rol="icono"]:pressed { background: $presionado; }
+QPushButton[rol="icono_peligro"]:hover { border-color: $peligro; background: $hover; }

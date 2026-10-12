@@ -33,6 +33,7 @@ datas = [
     ('resources/blender/*.py',     'resources/blender'),
     ('resources/icons/*.png',      'resources/icons'),
     ('resources/icons/tools/*.svg', 'resources/icons/tools'),
+    ('resources/icons/ui/*.svg', 'resources/icons/ui'),
     ('resources/icons/*.ico',      'resources/icons'),
     ('resources/icons/mimetypes/*.ico', 'resources/icons/mimetypes'),
     ('resources/mime/*.xml',       'resources/mime'),

@@ -29,7 +29,8 @@ from __future__ import annotations
 
 import json
 
-from PySide6.QtCore import QEvent, QSettings, Qt
+from PySide6 import QtCore
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QMenu, QScrollArea,
                                QStackedWidget, QTabBar, QToolButton,
                                QVBoxLayout, QWidget)
@@ -39,8 +40,15 @@ from core.i18n import tr
 KEY = "ui/studio_tray/layout"
 
 
+def _settings():
+    """Looked up at each use, not bound at import: a test that swaps
+    QtCore.QSettings for its own file must not leave this module reading
+    that file for the rest of the run."""
+    return QtCore.QSettings()
+
+
 def enabled() -> bool:
-    return str(QSettings().value("ui/studio_tray", "1")) != "0"
+    return str(_settings().value("ui/studio_tray", "1")) != "0"
 
 
 class Studio(QWidget):
@@ -48,8 +56,9 @@ class Studio(QWidget):
     ``factory`` the groups as lists of keys, ``natural`` the keys whose
     group takes only the height it needs (Entity info)."""
 
-    def __init__(self, panels, factory, natural=()) -> None:
+    def __init__(self, panels, factory, natural=(), key: str = KEY) -> None:
         super().__init__()
+        self._key = key                 # each tray remembers its own
         self.setObjectName("estudio")
         self._titles = {k: t for k, t, _w in panels}
         self._pages = {}
@@ -58,7 +67,8 @@ class Studio(QWidget):
         self._factory = [list(g) for g in factory]
         self._natural = set(natural)
         self._col = QVBoxLayout(self)
-        self._col.setContentsMargins(4, 6, 6, 6)
+        # 4 at the bottom: the last group ends where the command line does
+        self._col.setContentsMargins(4, 6, 6, 4)
         self._col.setSpacing(6)
         self.groups: list = []          # docked, top to bottom
         self.floating: list = []        # out as windows
@@ -70,7 +80,7 @@ class Studio(QWidget):
     # ---- arrangement ----------------------------------------------------------
     def _saved(self):
         try:
-            data = json.loads(str(QSettings().value(KEY, "") or "{}"))
+            data = json.loads(str(_settings().value(self._key, "") or "{}"))
         except ValueError:
             return None
         groups = data.get("groups") if isinstance(data, dict) else None
@@ -89,14 +99,14 @@ class Studio(QWidget):
 
     def _saved_folded(self) -> set:
         try:
-            data = json.loads(str(QSettings().value(KEY, "") or "{}"))
+            data = json.loads(str(_settings().value(self._key, "") or "{}"))
             return set(data.get("folded", [])) if isinstance(data, dict) else set()
         except ValueError:
             return set()
 
     def _save(self) -> None:
         import base64
-        QSettings().setValue(KEY, json.dumps({
+        _settings().setValue(self._key, json.dumps({
             "groups": [g.keys for g in self.groups + self.floating],
             "folded": [g.keys[0] for g in self.groups if g.folded and g.keys],
             "floating": {g.keys[0]: base64.b64encode(bytes(g.saveGeometry())).decode()
@@ -106,7 +116,7 @@ class Studio(QWidget):
         import base64
         from PySide6.QtCore import QByteArray
         try:
-            data = json.loads(str(QSettings().value(KEY, "") or "{}"))
+            data = json.loads(str(_settings().value(self._key, "") or "{}"))
             out = data.get("floating", {}) if isinstance(data, dict) else {}
         except ValueError:
             return
@@ -178,9 +188,21 @@ class Studio(QWidget):
         open_ = [g for g in self.groups if not g.folded]
         for i, g in enumerate(self.groups):
             g.cap()
-            self._col.setStretch(i, 0 if g.folded else 100)
-        # what no group can take gathers at the bottom, not between them
+            # groups ≫ filler: the filler only takes what no group can
+            # (at 100 : 1 it leaked ~9 px under the last one)
+            self._col.setStretch(i, 0 if g.folded else 10000)
+        # what no group can take gathers at the bottom, not between them —
+        # and only then is the filler there: present with nothing to take,
+        # its spacing left a gap under the last group
         self._col.setStretch(len(self.groups), 1)
+        m = self._col.contentsMargins()
+        room = self.height() - m.top() - m.bottom() - self._col.spacing() * max(0, len(self.groups) - 1)
+        wants = sum(g.maximumHeight() for g in self.groups)
+        self._filler.setVisible(bool(self.groups) and wants < room)
+
+    def resizeEvent(self, ev) -> None:
+        super().resizeEvent(ev)
+        self._stretch()
 
     def move(self, key: str, target) -> None:
         """``key`` into the group ``target`` (a _Group), or a new one (None)."""
@@ -201,7 +223,7 @@ class Studio(QWidget):
 
     def reset(self) -> None:
         self._dock_all()
-        QSettings().remove(KEY)
+        _settings().remove(self._key)
         self._build(self._factory)
 
     def show_panel(self, key: str) -> None:
@@ -283,7 +305,16 @@ class _Group(QFrame):
             return
         page = self.stack.currentWidget()
         inner = page.widget() if page is not None else None
-        need = inner.sizeHint().height() if inner is not None else 0
+        need = 0
+        if inner is not None:
+            # a row of buttons that wraps (FlowLayout) asks, on its own, for
+            # the height it would take at its narrowest — one button per
+            # line: Layers kept ~45 px empty under its buttons. Asked for
+            # the width it has, it says what it really takes.
+            width = page.viewport().width() if page.viewport().width() > 50 else self.width()
+            need = (inner.heightForWidth(width) if inner.hasHeightForWidth() else -1)
+            if need < 0:
+                need = inner.sizeHint().height()
         self.setMaximumHeight(self.head.sizeHint().height() + need + 4)
 
     def eventFilter(self, obj, ev) -> bool:
