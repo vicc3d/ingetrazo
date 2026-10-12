@@ -118,7 +118,10 @@ def _palette_from_tokens(t: dict) -> QPalette:
                       (QPalette.Base, "campo"), (QPalette.AlternateBase, "superficie"),
                       (QPalette.Text, "texto"), (QPalette.Button, "superficie"),
                       (QPalette.ButtonText, "texto"), (QPalette.Highlight, "acento"),
-                      (QPalette.HighlightedText, "sobre_acento"),
+                      # «texto», not «sobre_acento»: the sheet paints a selected
+                      # row with the SOFT accent, and a delegate drawing its own
+                      # text (the F3 box) took the dark ink meant for the solid
+                      (QPalette.HighlightedText, "texto"),
                       (QPalette.ToolTipBase, "superficie"), (QPalette.ToolTipText, "texto"),
                       (QPalette.PlaceholderText, "desactivado"), (QPalette.Link, "acento"),
                       (QPalette.BrightText, "peligro"), (QPalette.Light, "superficie"),

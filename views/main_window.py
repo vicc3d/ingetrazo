@@ -12,7 +12,7 @@ from views import prompts as _prompts
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import Qt, QSettings, QEvent, QCoreApplication, QTimer
+from PySide6.QtCore import Qt, QSettings, QEvent, QCoreApplication, QObject, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QVector3D
 from PySide6.QtWidgets import (
     QApplication,
@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QStatusBar,
     QToolBar,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -258,24 +259,26 @@ class MainWindow(QMainWindow):
         self._tool_radial = ToolRadial(self.viewport, self)
         # Hold the right button: the same, for the selection.
         self._context_radial = ContextRadial(self.viewport)
-        # The tool options bar (views/tool_options.py): under the top row,
-        # above every other top toolbar, on a line of its own.
-        from views.tool_options import ToolOptionsBar
-        self._tool_options = ToolOptionsBar(self)
-        tops = [tb for tb in self.findChildren(QToolBar)
-                if self.toolBarArea(tb) == Qt.TopToolBarArea and tb is not self._tool_options]
-        if tops:
-            self.insertToolBar(tops[0], self._tool_options)
-            self.insertToolBarBreak(tops[0])
-        else:
-            self.addToolBar(Qt.TopToolBarArea, self._tool_options)
         # The Measurements box next to the cursor (views/cursor_box.py), or
         # as a command line under the model (views/command_line.py).
         from views.command_line import CommandLine
         from views.cursor_box import CursorBox
         self._cursor_box = CursorBox(self.viewport)
-        self._command_line = CommandLine(self)
-        self.addToolBar(Qt.BottomToolBarArea, self._command_line)
+        # Under the drawing only: the panels keep the full height beside it.
+        area = QWidget()
+        area.setObjectName("area_modelo")
+        col = QVBoxLayout(area)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(0)
+        self.takeCentralWidget()
+        # The tool options bar (views/tool_options.py) above the drawing.
+        from views.tool_options import ToolOptionsBar
+        self._tool_options = ToolOptionsBar(self, area)
+        col.addWidget(self._tool_options)
+        col.addWidget(self.viewport, 1)
+        self._command_line = CommandLine(self, area)
+        col.addWidget(self._command_line)
+        self.setCentralWidget(area)
         self._measure_place = self._saved_measure_place()
         self._cursor_box.enabled = self._measure_place == "cursor"
         self._command_line.setVisible(self._measure_place == "command")
@@ -419,27 +422,6 @@ class MainWindow(QMainWindow):
                     self.addToolBarBreak(area)
                 self.addToolBar(area, tb)
                 tb.setVisible(shown)
-        self._seat_tool_options()
-
-    def _seat_tool_options(self) -> None:
-        """The tool options bar heads the top area, on a line of its own,
-        whatever a saved layout or the factory blob (which never knew it)
-        made of it."""
-        from PySide6.QtCore import Qt
-        bar = getattr(self, "_tool_options", None)
-        if bar is None:
-            return
-        tops = sorted((tb for tb in self.findChildren(QToolBar)
-                       if tb is not bar and not tb.isFloating()
-                       and self.toolBarArea(tb) == Qt.TopToolBarArea),
-                      key=lambda tb: (tb.geometry().y(), tb.geometry().x()))
-        self.removeToolBar(bar)
-        if tops:
-            self.insertToolBar(tops[0], bar)
-            self.insertToolBarBreak(tops[0])
-        else:
-            self.addToolBar(Qt.TopToolBarArea, bar)
-        bar.show()
 
     def _place_new_toolbars(self, st) -> None:
         """A toolbar born after a profile saved its layout is unknown to
@@ -1377,8 +1359,9 @@ class MainWindow(QMainWindow):
                 ("toolbar", tr("Toolbars only"), "Ctrl+2",
                  tr("Toolbars only; V and the right button work as before.")),
                 ("immersive", tr("Immersive (radial only)"), "Ctrl+3",
-                 tr("No toolbars: the whole window for the model. Hold V for "
-                    "the tools, hold the right button for actions."))):
+                 tr("No toolbars: the whole window for the model (Tab over "
+                    "the model too). Hold V for the tools, hold the right "
+                    "button for actions."))):
             act = QAction(label, self)
             act.setCheckable(True)
             act.setShortcut(QKeySequence(keys))
@@ -1389,6 +1372,11 @@ class MainWindow(QMainWindow):
             window_menu.addAction(act)
             self._tool_layout_actions[mode] = act
         self._tool_layout_actions[getattr(self, "_tool_layout", "both")].setChecked(True)
+        # Tab over the model: immersive and back (Blender's Tab flips a mode
+        # too). Only with the model focused — in a field, Tab still moves to
+        # the next one — and no tool reads Tab (views/shortcuts.py only
+        # keeps it from being bound).
+        self.viewport.installEventFilter(_TabImmersive(self))
 
         # Where the Measurements box is (the contest proposal's P2).
         place_menu = window_menu.addMenu(tr("Measurements box"))
@@ -1399,8 +1387,8 @@ class MainWindow(QMainWindow):
                 ("cursor", tr("Next to the cursor"),
                  tr("The Measurements box follows the cursor while you draw.")),
                 ("command", tr("Command line"),
-                 tr("Under the model, as in AutoCAD: type values or commands "
-                    "(R, P, «push»…).")),
+                 tr("Under the model, as in AutoCAD: values, sums («2,40*3») "
+                    "and commands (R, «push»…); F3 searches here.")),
                 ("status", tr("In the status bar"),
                  tr("The Measurements box at the bottom right, as it always was."))):
             act = QAction(label, self)
@@ -1752,9 +1740,16 @@ class MainWindow(QMainWindow):
                 "toolbar": tr("Toolbars only: the radials are off "
                               "(Ctrl+1 turns them back on)."),
                 "immersive": tr("Immersive: hold V for the tools, hold the "
-                                "right button for actions (Ctrl+1: toolbars "
-                                "back)."),
+                                "right button for actions (Tab or Ctrl+1: "
+                                "toolbars back)."),
             }[mode], 6000)
+
+    def _toggle_immersive(self) -> None:
+        if getattr(self, "_tool_layout", "both") == "immersive":
+            self._set_tool_layout(getattr(self, "_before_immersive", "both"))
+        else:
+            self._before_immersive = getattr(self, "_tool_layout", "both")
+            self._set_tool_layout("immersive")
 
     def _restore_tool_layout(self, st) -> None:
         """At startup: the saved layout state already hid the toolbars if
@@ -2111,7 +2106,18 @@ class MainWindow(QMainWindow):
                 "IngeTrazo asked Windows for the high-performance GPU; it "
                 "applies the next time you open the program."), 20000)
 
+    def command_search_area(self):
+        """Where the F3 box fits (views/command_search.py): the model view,
+        not the central area that also holds the command line."""
+        return self.viewport
+
     def _on_command_search(self) -> None:
+        # With the command line on, F3 searches in it (one place to search,
+        # the one the user chose); otherwise the box at the mouse.
+        line = getattr(self, "_command_line", None)
+        if line is not None and line.isVisible():
+            line.start_search()
+            return
         from views.command_search import open_search
         open_search(self)
 
@@ -6452,3 +6458,19 @@ class MainWindow(QMainWindow):
         except Exception:  # noqa: BLE001 — never block quitting on cleanup
             pass
         super().closeEvent(event)
+
+
+class _TabImmersive(QObject):
+    """Tab over the model flips immersive mode (see _build_menubar)."""
+
+    def __init__(self, window) -> None:
+        super().__init__(window)
+        self._window = window
+
+    def eventFilter(self, obj, ev) -> bool:
+        if ev.type() == QEvent.KeyPress and ev.key() == Qt.Key_Tab \
+                and ev.modifiers() == Qt.NoModifier and not ev.isAutoRepeat():
+            self._window._toggle_immersive()
+            return True
+        return False
+

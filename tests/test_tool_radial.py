@@ -174,7 +174,7 @@ from PySide6.QtWidgets import QToolBar  # noqa: E402
 def _shown(win):
     # the tool options bar is contextual, not a toolbar: it stays (own test)
     return {tb.objectName() for tb in win.findChildren(QToolBar)
-            if tb.isVisibleTo(win) and tb.objectName() not in ("tool_options", "command_line")}
+            if tb.isVisibleTo(win) and tb.objectName() != "tool_options"}
 
 
 def test_immersive_hides_the_toolbars_and_brings_the_same_back(window):
@@ -322,10 +322,20 @@ def _options_bar(win):
     return win._tool_options
 
 
-def test_options_bar_sits_above_the_toolbars(window):
+def test_options_bar_sits_above_the_drawing(window):
     bar = _options_bar(window)
-    assert window.toolBarArea(bar) == Qt.TopToolBarArea
-    assert bar.isVisible()
+    assert bar.parent() is window.viewport.parent()
+    assert bar.isVisible() and bar.y() < window.viewport.y()
+
+
+def test_options_bar_keeps_its_height_across_tools(window):
+    bar = _options_bar(window)
+    heights = set()
+    for key in ("select", "rectangle", "line"):
+        window._activate_tool(key)
+        QApplication.processEvents()
+        heights.add(bar.height())
+    assert len(heights) == 1
 
 
 def test_rectangle_shows_its_options_and_two_fields(window):
@@ -443,3 +453,66 @@ def test_old_near_cursor_setting_still_counts(window):
     assert window._measure_place == "status"
     window._set_measure_near_cursor(True)
     assert window._measure_place == "cursor"
+
+
+def test_command_line_sits_under_the_drawing_only(window):
+    window._set_measure_place("command")
+    QApplication.processEvents()
+    line, vp = window._command_line, window.viewport
+    assert line.parent() is vp.parent()
+    assert line.width() == vp.width()                     # not under the panels
+
+
+def test_f3_searches_in_the_command_line(window):
+    window._set_measure_place("command")
+    QApplication.processEvents()
+    window._on_command_search()
+    line = window._command_line
+    line.field.setText("push")
+    line._suggest("push")
+    assert line._list.isVisible()
+    line._enter()
+    assert _active(window) == "pushpull"
+
+
+def test_the_exact_key_leads_the_suggestions(window):
+    line = window._command_line
+    rows = line._list.matches("R")
+    assert rows and rows[0].keys.casefold() == "r"
+
+
+def test_sums_are_worked_out(window, monkeypatch):
+    from views.command_line import calculate, resolve
+    assert calculate("2,40*3") == pytest.approx(7.2)
+    assert calculate("3m+25cm") == pytest.approx(3.25)
+    assert calculate("(4-0,15)/2") == pytest.approx(1.925)
+    assert calculate("__import__('os')") is None
+    assert calculate("2/0") is None
+    assert resolve("5x") == ("5x", None)                 # copies stay copies
+    assert resolve("/4") == ("/4", None)
+    assert resolve("2,40*3;1+1")[0] == "7.2;2"
+    window._set_measure_place("command")
+    window._activate_tool("rectangle")
+    got = []
+    monkeypatch.setattr(window.viewport, "_handle_value_key",
+                        lambda ev: got.append(window.viewport._value_buffer) or True)
+    window._command_line.field.setText("2,40*3;2")
+    window._command_line._enter()
+    assert got == ["7.2;2"]
+    assert "= 7,2" in window._command_line.history.text()
+
+
+def test_tab_over_the_model_flips_immersive(window):
+    vp = window.viewport
+    window._set_tool_layout("toolbar", announce=False)
+    QApplication.sendEvent(vp, QKeyEvent(QEvent.KeyPress, Qt.Key_Tab, Qt.NoModifier))
+    assert window._tool_layout == "immersive"
+    QApplication.sendEvent(vp, QKeyEvent(QEvent.KeyPress, Qt.Key_Tab, Qt.NoModifier))
+    assert window._tool_layout == "toolbar"                # back where it was
+    window._set_tool_layout("both", announce=False)
+
+
+def test_tab_in_a_field_still_moves_on(window):
+    field = window._command_line.field
+    QApplication.sendEvent(field, QKeyEvent(QEvent.KeyPress, Qt.Key_Tab, Qt.NoModifier))
+    assert window._tool_layout != "immersive"

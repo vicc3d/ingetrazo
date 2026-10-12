@@ -21,7 +21,8 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QCheckBox, QLabel, QLineEdit, QToolBar, QWidget
+from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel,
+                               QLineEdit, QWidget)
 
 from core.i18n import tr
 
@@ -41,11 +42,21 @@ OPTIONS = {
 _PAIRS = {"Dimensions": ("Width", "Height")}
 
 
-class ToolOptionsBar(QToolBar):
-    def __init__(self, window) -> None:
-        super().__init__(tr("Tool options"), window)
+class ToolOptionsBar(QFrame):
+    """Above the drawing, in the model area (the command line is under it):
+    not a toolbar — the window's toolbar layout never has to make room for
+    it once the window is up (re-seating one then repainted the model
+    mid-layout)."""
+
+    def __init__(self, window, parent=None) -> None:
+        super().__init__(parent)
         self.setObjectName("tool_options")
-        self.setMovable(False)
+        self._row = QHBoxLayout(self)
+        self._row.setContentsMargins(4, 4, 6, 4)
+        self._row.setSpacing(6)
+        # One height for every tool: the model under it never resizes as
+        # tools change (a resize repaints the model there and then).
+        self.setFixedHeight(QLineEdit().sizeHint().height() + 10)
         self._window = window
         self._tool = None
         self._checks: list = []
@@ -69,6 +80,23 @@ class ToolOptionsBar(QToolBar):
 
     def _options(self, tool):
         return OPTIONS.get(type(tool).__name__, []) if tool is not None else []
+
+    def addWidget(self, w: QWidget) -> None:
+        self._row.addWidget(w)
+
+    def addSeparator(self) -> None:
+        line = QFrame(objectName="opciones_separador")
+        line.setFrameShape(QFrame.VLine)
+        line.setFixedWidth(1)
+        self._row.addWidget(line)
+
+    def clear(self) -> None:
+        while self._row.count():
+            item = self._row.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.hide()
+                w.deleteLater()
 
     def _rebuild(self, tool, caption) -> None:
         self.clear()
@@ -101,6 +129,7 @@ class ToolOptionsBar(QToolBar):
                 field.returnPressed.connect(self._apply)
                 self._fields.append(field)
                 self.addWidget(field)
+        self._row.addStretch(1)
 
     # ---- acting ------------------------------------------------------------------
     def _set(self, put, on: bool) -> None:

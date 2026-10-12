@@ -96,17 +96,20 @@ QTabBar#espacios_seg::tab:selected { color: $texto; background: $superficie; fon
 QMenuBar#barra_menu_compacta::item { padding: 12px 14px 8px 14px; font-size: 17px; color: $texto; }
 
 /* the tool options bar (views/tool_options.py) */
-QToolBar#tool_options { background: $fondo; border-bottom: 1px solid $borde; padding: 4px 6px; spacing: 6px; }
+QFrame#tool_options { background: $fondo; border-bottom: 1px solid $borde; }
+QFrame#opciones_separador { background: $borde; border: none; margin: 4px 2px; }
 QLabel#opciones_nombre { color: $texto; font-weight: $peso_titulo; }
 QLabel#opciones_etiqueta { color: $texto_2; }
-QToolBar#tool_options QCheckBox { color: $texto; spacing: 6px; }
-QToolBar#tool_options QCheckBox::indicator { width: 12px; height: 12px; background: $campo;
+QFrame#tool_options QCheckBox { color: $texto; spacing: 6px; }
+QFrame#tool_options QCheckBox::indicator { width: 12px; height: 12px; background: $campo;
     border: 1px solid $texto_2; border-radius: 3px; }
-QToolBar#tool_options QCheckBox::indicator:hover { border-color: $texto; }
-QToolBar#tool_options QCheckBox::indicator:checked { background: $acento; border-color: $acento; }
+QFrame#tool_options QCheckBox::indicator:hover { border-color: $texto; }
+QFrame#tool_options QCheckBox::indicator:checked { background: $acento; border-color: $acento; }
 
 /* the command line (views/command_line.py): the Measurements box as AutoCAD's */
-QToolBar#command_line { background: $fondo; border-top: 1px solid $borde; padding: 2px 4px; }
+QFrame#command_line { background: $fondo; border-top: 1px solid $borde; }
+QFrame#linea_sugerencias { background: $superficie; border: 1px solid $borde; border-radius: ${r_panel}px; }
+QFrame#linea_sugerencias QListView { background: transparent; border: none; }
 QLabel#linea_historial { color: $texto_2; font-size: ${pequena}px; }
 QLabel#linea_pregunta { color: $texto; font-weight: $peso_titulo; }
 QLineEdit#linea_campo { padding: 3px 8px; }
