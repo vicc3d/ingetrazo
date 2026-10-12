@@ -16,7 +16,7 @@
 QToolTip { background: $superficie; color: $texto; border: 1px solid $borde; padding: 4px 6px; }
 
 /* menus */
-QMenuBar { background: $fondo; color: $texto_2; }
+QMenuBar { background: $hondo; color: $texto_2; border-bottom: 1px solid $linea; }
 QMenuBar::item { background: transparent; padding: 4px 8px; border-radius: ${r_control}px; }
 QMenuBar::item:selected, QMenuBar::item:pressed { background: $hover; color: $texto; }
 QMenu { background: $superficie; color: $texto; border: 1px solid $borde; padding: 4px; }
@@ -27,6 +27,8 @@ QMenu::separator { height: 1px; background: $borde; margin: 4px 8px; }
 
 /* toolbars and their buttons */
 QToolBar { background: $fondo; border: none; spacing: 2px; padding: 3px; }
+QToolBar:left { border-right: 1px solid $borde; }
+QToolBar:right { border-left: 1px solid $borde; }
 QToolBar::separator { background: $borde; width: 1px; height: 1px; margin: 4px; }
 QToolBar QToolButton { background: transparent; border: none; border-radius: ${r_control}px; padding: 4px; }
 QToolBar QToolButton:hover { background: $hover; }
@@ -72,7 +74,7 @@ QHeaderView::section { background: $superficie; color: $texto_2; border: none;
     border-bottom: 1px solid $borde; padding: 4px 6px; }
 
 /* status bar */
-QStatusBar { background: $fondo; color: $texto_2; border-top: 1px solid $borde; }
+QStatusBar { background: $hondo; color: $texto_2; border-top: 1px solid $linea; }
 QStatusBar::item { border: none; }
 
 /* scroll bars: thin, no arrows */
@@ -96,7 +98,7 @@ QTabBar#espacios_seg::tab:selected { color: $texto; background: $superficie; fon
 QMenuBar#barra_menu_compacta::item { padding: 12px 14px 8px 14px; font-size: 17px; color: $texto; }
 
 /* the tool options bar (views/tool_options.py) */
-QFrame#tool_options { background: $fondo; border-bottom: 1px solid $borde; }
+QFrame#tool_options { background: $elevada; border-top: 1px solid $linea; border-bottom: 1px solid $borde; }
 QFrame#opciones_separador { background: $borde; border: none; margin: 4px 2px; }
 QLabel#opciones_nombre { color: $texto; font-weight: $peso_titulo; }
 QLabel#opciones_etiqueta { color: $texto_2; }
@@ -107,7 +109,7 @@ QFrame#tool_options QCheckBox::indicator:hover { border-color: $texto; }
 QFrame#tool_options QCheckBox::indicator:checked { background: $acento; border-color: $acento; }
 
 /* the command line (views/command_line.py): the Measurements box as AutoCAD's */
-QFrame#command_line { background: $fondo; border-top: 1px solid $borde; }
+QFrame#command_line { background: $elevada; border-top: 1px solid $linea; }
 QFrame#linea_sugerencias { background: $superficie; border: 1px solid $borde; border-radius: ${r_panel}px; }
 QFrame#linea_sugerencias QListView { background: transparent; border: none; }
 QLabel#linea_historial { color: $texto_2; font-size: ${pequena}px; }
@@ -116,8 +118,8 @@ QLineEdit#linea_campo { padding: 3px 8px; }
 QLineEdit#linea_campo[tecleando="true"] { border: 1px solid $acento; background: $acento_suave; }
 
 /* the studio panels (views/studio.py): groups of tabs, one row on top */
-QFrame#grupo_paneles { background: $superficie; border: 1px solid $borde; border-radius: ${r_panel}px; }
-QWidget#cabecera_grupo { background: $fondo; border-bottom: 1px solid $borde;
+QFrame#grupo_paneles { background: $elevada; border: 1px solid $linea; border-radius: ${r_panel}px; }
+QWidget#cabecera_grupo { background: $superficie; border-bottom: 1px solid $borde;
     border-top-left-radius: ${r_panel}px; border-top-right-radius: ${r_panel}px; }
 QTabBar#pestanas_grupo::tab { padding: 6px 8px 5px 8px; }
 QToolButton#boton_grupo { color: $texto_2; border: none; padding: 2px 6px; font-size: 14px; }

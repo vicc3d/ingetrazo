@@ -94,6 +94,19 @@ def load_tokens(family: str, dark: bool) -> dict:
     t["hover"] = _mix(t["superficie"], t["texto"], 0.07)
     t["presionado"] = _mix(t["superficie"], t["texto"], 0.13)
     t["acento_hover"] = _mix(t["acento"], t["texto"], 0.15)
+    # Levels instead of shadows (P3 of the contest proposal): the window's
+    # edges (top row, status bar) sit deepest, the toolbars on «fondo»,
+    # what belongs to the work in hand (tool options, command line, panel
+    # groups) one step up; «linea» divides rows, a step firmer than
+    # «borde». Derived, so every theme gets them (Victor, 12-10: «se ve
+    # muy plano»).
+    if dark:
+        t["hondo"] = _mix(t["fondo"], "#000000", 0.28)
+        t["elevada"] = _mix(t["superficie"], t["texto"], 0.06)
+    else:
+        t["hondo"] = _mix(t["fondo"], t["texto"], 0.05)
+        t["elevada"] = t["superficie"]
+    t["linea"] = _mix(t["borde"], t["texto"], 0.12)
     t["muted"] = t["texto_2"]
     t["r_control"] = str(data["radio"]["control"])
     t["r_panel"] = str(data["radio"]["panel"])
