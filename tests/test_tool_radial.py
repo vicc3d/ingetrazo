@@ -571,3 +571,26 @@ def test_studio_groups_take_only_what_they_hold(window):
     layers = st.group_of("layers")
     page = layers.stack.currentWidget().widget()
     assert layers.height() <= layers.head.sizeHint().height() + page.sizeHint().height() + 4
+
+
+
+def test_values_typed_over_the_model_go_in_the_history(window):
+    window._set_measure_place("command")
+    window._activate_tool("line")
+    vp, line = window.viewport, window._command_line
+    vp._set_value_buffer("2,5")
+    vp._handle_value_key(QKeyEvent(QEvent.KeyPress, Qt.Key_Return, Qt.NoModifier, "\r"))
+    assert "2,5" in line.history.text().splitlines()[-1]
+    vp._set_value_buffer("zz")
+    vp._handle_value_key(QKeyEvent(QEvent.KeyPress, Qt.Key_Return, Qt.NoModifier, "\r"))
+    assert "zz" in line.history.text().splitlines()[-1]
+
+
+def test_a_value_from_the_line_is_said_once(window):
+    window._set_measure_place("command")
+    window._activate_tool("line")
+    line = window._command_line
+    line._lines = []
+    line.field.setText("1+1")
+    line._enter()
+    assert line.history.text().count("1+1") == 1

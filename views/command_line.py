@@ -127,6 +127,10 @@ class CommandLine(QFrame):
         row.addWidget(self.field, 1)
         v.addLayout(row)
         self._list = _Suggestions(window, self)
+        self._sending = False
+        # what is typed over the model goes in the history too, as
+        # AutoCAD's tells the whole exchange (Victor, 12-10)
+        window.viewport.valueEntered.connect(self._entered)
         self._show_history()
 
     # ---- what the model says ------------------------------------------------
@@ -227,7 +231,20 @@ class CommandLine(QFrame):
         entry, shown = got
         self._say(f"{self.prompt.text()} {text}" + (f" = {shown}" if shown else ""))
         vp._set_value_buffer(entry)
-        vp._handle_value_key(QKeyEvent(QEvent.KeyPress, Qt.Key_Return, Qt.NoModifier, "\r"))
+        self._sending = True            # said above, with its sum
+        try:
+            vp._handle_value_key(QKeyEvent(QEvent.KeyPress, Qt.Key_Return,
+                                           Qt.NoModifier, "\r"))
+        finally:
+            self._sending = False
+
+    def _entered(self, text: str, understood: bool) -> None:
+        if self._sending:
+            return
+        if understood:
+            self._say(f"{self.prompt.text()} {text}")
+        else:
+            self._say(tr("Not understood: {text}", text=text))
 
     def _run(self, text: str) -> None:
         rows = self._list.matches(text)

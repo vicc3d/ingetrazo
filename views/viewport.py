@@ -799,6 +799,9 @@ class Viewport(QOpenGLWidget):
     """OpenGL viewport with orbital camera, grid, XYZ axes, tools and snapping."""
 
     valueBufferChanged = Signal(str)
+    #: Enter on a typed value: (what was typed, whether it was understood)
+    #: — the command line's history (views/command_line.py).
+    valueEntered = Signal(str, bool)
     sceneVersionChanged = Signal(int)
     # Live measurement for the VCB box (e.g. "5.00 m", "3.00 × 2.00 m").
     measurementChanged = Signal(str)
@@ -12080,6 +12083,10 @@ class Viewport(QOpenGLWidget):
                     self._value_buffer,
                     comma_lists=getattr(self.active_tool, "vcb_comma_lists",
                                         False))
+            try:                        # a bare test viewport has no signals
+                self.valueEntered.emit(self._value_buffer, value is not None)
+            except RuntimeError:
+                pass
             if value is None:
                 self._set_value_buffer("")
                 return True
