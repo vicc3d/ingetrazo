@@ -2447,7 +2447,13 @@ class MainWindow(QMainWindow):
         else:
             name = ""
         self._refresh_repeat_hint()
-        if name and text:
+        line = getattr(self, "_command_line", None)
+        if line is not None and getattr(self, "_measure_place", "") == "command":
+            # The command line asks it, as AutoCAD's prompt does: said once,
+            # where one types; the status bar keeps its timed notices.
+            line.set_hint(text or "")
+            text = ""
+        elif name and text:
             text = f"{name} — {text}"
         elif name:
             text = name
@@ -2546,6 +2552,7 @@ class MainWindow(QMainWindow):
         line = getattr(self, "_command_line", None)
         if line is not None:
             line.setVisible(place == "command")
+        self._update_status_hint()
         act = getattr(self, "_measure_place_actions", {}).get(place)
         if act is not None and not act.isChecked():
             act.setChecked(True)

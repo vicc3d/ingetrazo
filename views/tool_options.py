@@ -26,8 +26,29 @@ from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel,
 
 from core.i18n import tr
 
-# tool class name → [(label, getter(tool), setter(tool, viewport, on))]
+def _copy_toggle(t, vp, on) -> None:
+    """Move / Rotate: Ctrl toggles a copy; the box flips it the same way,
+    so the tool does whatever it does for the key (preview, wireframe)."""
+    if bool(getattr(t, "_copy", False)) != on:
+        t.on_key(vp, Qt.Key_Control, Qt.NoModifier)
+
+
+# tool class name → [(label, getter(tool), setter(tool, viewport, on))]. The
+# modifiers the status bar used to explain («Ctrl keeps the starting
+# face»), as boxes that can be seen and set (Victor, 12-10).
 OPTIONS = {
+    "PushPullTool": [
+        ("Keep the starting face",
+         lambda t: bool(getattr(t, "keep_option", False)),
+         lambda t, vp, on: setattr(t, "keep_option", on)),
+    ],
+    "MoveTool": [("Copy", lambda t: bool(getattr(t, "_copy", False)), _copy_toggle)],
+    "RotateTool": [("Copy", lambda t: bool(getattr(t, "_copy", False)), _copy_toggle)],
+    "EraserTool": [
+        ("Hide instead",
+         lambda t: bool(getattr(t, "hide_option", False)),
+         lambda t, vp, on: setattr(t, "hide_option", on)),
+    ],
     "RectangleTool": [
         ("From the centre",
          lambda t: bool(getattr(t, "_from_center", False)),
@@ -62,12 +83,19 @@ class ToolOptionsBar(QFrame):
         self._checks: list = []
         self._fields: list = []
         self._caption = None
+        self._with_fields = None
 
     # ---- rebuild / sync ---------------------------------------------------------
     def refresh(self, caption, value: str, typing: bool) -> None:
         tool = self._window.viewport.active_tool
-        if tool is not self._tool or caption != self._caption:
-            self._rebuild(tool, caption)
+        # The measurements here only with the box in the status bar, far
+        # from the eye; next to the cursor or on the command line they are
+        # already where one types (Victor, 12-10: one entry per thing).
+        fields = getattr(self._window, "_measure_place", "status") == "status"
+        if tool is not self._tool or caption != self._caption or fields != self._with_fields:
+            self._with_fields = fields
+            self._rebuild(tool, caption if fields else None)
+            self._caption = caption
         for (label, get, _set), box in zip(self._options(tool), self._checks):
             box.blockSignals(True)
             box.setChecked(get(tool))

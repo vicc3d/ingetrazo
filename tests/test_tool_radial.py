@@ -339,6 +339,7 @@ def test_options_bar_keeps_its_height_across_tools(window):
 
 
 def test_rectangle_shows_its_options_and_two_fields(window):
+    window._set_measure_place("status")          # fields only then
     window._activate_tool("rectangle")
     QApplication.processEvents()
     bar = _options_bar(window)
@@ -367,6 +368,7 @@ def test_from_centre_box_follows_the_tool(window):
 
 
 def test_other_tools_show_no_options(window):
+    window._set_measure_place("status")
     window._activate_tool("line")
     QApplication.processEvents()
     bar = _options_bar(window)
@@ -516,3 +518,56 @@ def test_tab_in_a_field_still_moves_on(window):
     field = window._command_line.field
     QApplication.sendEvent(field, QKeyEvent(QEvent.KeyPress, Qt.Key_Tab, Qt.NoModifier))
     assert window._tool_layout != "immersive"
+
+
+
+# ---- one entry per thing (Victor, 12-10) ---------------------------------------
+
+def test_measure_fields_only_with_the_box_in_the_status_bar(window):
+    window._activate_tool("rectangle")
+    bar = _options_bar(window)
+    for place, fields in (("cursor", 0), ("command", 0), ("status", 2)):
+        window._set_measure_place(place)
+        assert len(bar._fields) == fields, place
+    assert [b.text() for b in bar._checks] == ["From the centre", "Always square"]
+
+
+def test_pushpull_keeps_the_face_from_the_box(window):
+    window._activate_tool("pushpull")
+    bar = _options_bar(window)
+    assert [b.text() for b in bar._checks] == ["Keep the starting face"]
+    bar._checks[0].setChecked(True)
+    assert window.viewport.active_tool.keep_option
+
+
+def test_move_copy_box_is_the_ctrl_toggle(window):
+    window._activate_tool("move")
+    bar = _options_bar(window)
+    tool = window.viewport.active_tool
+    bar._checks[0].setChecked(True)
+    assert tool._copy
+    tool.on_key(window.viewport, Qt.Key_Control, Qt.NoModifier)   # Ctrl: off
+    window._refresh_vcb()
+    assert not bar._checks[0].isChecked()
+
+
+def test_the_command_line_asks_and_the_status_bar_does_not_repeat(window):
+    window._set_measure_place("command")
+    window._activate_tool("pushpull")
+    window._update_status_hint()
+    line = window._command_line
+    assert "Click a face" in line.field.placeholderText()
+    assert "Click a face" not in window.status_hint
+    window._set_measure_place("cursor")
+    window._update_status_hint()
+    assert "Click a face" in window.status_hint
+
+
+def test_studio_groups_take_only_what_they_hold(window):
+    st = getattr(window.tray, "studio", None)
+    if st is None:
+        pytest.skip("stacked tray")
+    QApplication.processEvents()
+    layers = st.group_of("layers")
+    page = layers.stack.currentWidget().widget()
+    assert layers.height() <= layers.head.sizeHint().height() + page.sizeHint().height() + 4

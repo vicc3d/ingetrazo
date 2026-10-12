@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import json
 
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QMenu, QScrollArea,
                                QStackedWidget, QTabBar, QToolButton,
                                QVBoxLayout, QWidget)
@@ -93,6 +93,7 @@ class Studio(QWidget):
     def _build(self, layout, folded=()) -> None:
         for g in self.groups:
             for k in g.keys:
+                self._pages[k].widget().removeEventFilter(g)
                 g.stack.removeWidget(self._pages[k])
                 self._pages[k].setParent(self)
             self._col.removeWidget(g)
@@ -115,15 +116,18 @@ class Studio(QWidget):
         self._stretch()
 
     def _stretch(self) -> None:
+        """Each open group grows, but never past what it holds (_Group.cap):
+        the room left goes to the ones with more to show — a «Nothing
+        selected» or three layers no longer take a third of the tray
+        while Materials scrolls (Victor, 12-10)."""
         if not hasattr(self, "_filler"):
             return
         open_ = [g for g in self.groups if not g.folded]
         for i, g in enumerate(self.groups):
-            grows = not g.folded and not (set(g.keys) <= self._natural)
-            self._col.setStretch(i, 1 if grows else 0)
-        if open_ and all(set(g.keys) <= self._natural for g in open_):
-            self._col.setStretch(self.groups.index(open_[-1]), 1)
-        self._col.setStretch(len(self.groups), 0 if open_ else 1)
+            g.cap()
+            self._col.setStretch(i, 0 if g.folded else 100)
+        # what no group can take gathers at the bottom, not between them
+        self._col.setStretch(len(self.groups), 1)
 
     def move(self, key: str, target) -> None:
         """``key`` into the group ``target`` (a _Group), or a new one (None)."""
@@ -190,24 +194,40 @@ class _Group(QFrame):
         for k in self.keys:
             self.tabs.addTab(studio._titles[k])
             self.stack.addWidget(studio._pages[k])
+            studio._pages[k].widget().installEventFilter(self)
         self.tabs.currentChanged.connect(self._shown)
         self.tabs.tabMoved.connect(self._moved)
 
     def _shown(self, i: int) -> None:
         if 0 <= i < len(self.keys):
             self.stack.setCurrentWidget(self.studio._pages[self.keys[i]])
+            self.cap()                       # another tab, another height
 
     def _moved(self, a: int, b: int) -> None:
         self.keys.insert(b, self.keys.pop(a))
         self.studio._save()
+
+    def cap(self) -> None:
+        """The most this group can use: its row and its panel in full."""
+        if self.folded:
+            self.setMaximumHeight(self.head.sizeHint().height() + 2)
+            return
+        page = self.stack.currentWidget()
+        inner = page.widget() if page is not None else None
+        need = inner.sizeHint().height() if inner is not None else 0
+        self.setMaximumHeight(self.head.sizeHint().height() + need + 4)
+
+    def eventFilter(self, obj, ev) -> bool:
+        # a panel that grows or shrinks (a selection fills Entity info)
+        if ev.type() == QEvent.LayoutRequest:
+            self.cap()
+        return False
 
     def fold(self, on: bool, save: bool = True) -> None:
         if on == self.folded:
             return
         self.folded = on
         self.stack.setVisible(not on)
-        # folded: the row and nothing more, whatever the layout would give
-        self.setMaximumHeight(self.head.sizeHint().height() + 2 if on else 16777215)
         self.b_fold.setText("▸" if on else "▾")
         self.studio._stretch()
         if save:

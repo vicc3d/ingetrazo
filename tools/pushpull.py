@@ -261,6 +261,9 @@ class PushPullTool(Tool):
         # division), the extrusion stacks as a new segment instead of growing
         # the neighbours — the classic way to stack floors.
         self._keep_base: bool = False
+        #: «Keep the starting face» in the tool options bar
+        #: (views/tool_options.py): Ctrl's copy, held on without the key.
+        self.keep_option: bool = False
         # Deepest allowed inward push (positive, along −normal), computed at
         # drag start; None = unbounded. The "Offset limited to" clamp.
         self._limit_in: float | None = None
@@ -363,7 +366,7 @@ class PushPullTool(Tool):
         if self.base_face is None or self._anchor is None:
             return
         # Ctrl can be pressed/released mid-drag; the live preview follows.
-        self._keep_base = bool(ctx.modifiers & Qt.ControlModifier)
+        self._keep_base = bool(ctx.modifiers & Qt.ControlModifier) or self.keep_option
         # Work on the clean mesh: revert the preview before reading geometry,
         # so reference inference never sees the forming solid's moving points.
         self._revert_preview(viewport)
@@ -388,7 +391,7 @@ class PushPullTool(Tool):
 
     def on_click(self, ctx: ToolContext) -> None:
         viewport = ctx.viewport
-        self._keep_base = bool(ctx.modifiers & Qt.ControlModifier)
+        self._keep_base = bool(ctx.modifiers & Qt.ControlModifier) or self.keep_option
         if not self.dragging:
             face = self.hovered_face
             if face is None:
@@ -439,7 +442,7 @@ class PushPullTool(Tool):
         if last is None:
             self.on_click(ctx)
             return
-        self._keep_base = bool(ctx.modifiers & Qt.ControlModifier)
+        self._keep_base = bool(ctx.modifiers & Qt.ControlModifier) or self.keep_option
         if not self.dragging:
             face, grp = viewport.pick_face_any(ctx.screen.x(), ctx.screen.y())
             if face is None:

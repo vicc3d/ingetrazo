@@ -2513,5 +2513,7 @@
  "Move «{name}» next to «{others}»": "Mover «{name}» junto a «{others}»",
  "Fold this group": "Plegar este grupo",
  "Unfold this group": "Desplegar este grupo",
- "Reset the panels": "Restablecer los paneles"
+ "Reset the panels": "Restablecer los paneles",
+ "Keep the starting face": "Mantener la cara de partida",
+ "Hide instead": "Ocultar en vez de borrar"
 }

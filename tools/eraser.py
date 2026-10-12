@@ -56,6 +56,8 @@ class EraserTool(Tool):
     def __init__(self) -> None:
         self._stroke = False
         self._hide = False       # Shift at press: hide the stroke, don't erase
+        #: «Hide instead» in the tool options bar: Shift, held on.
+        self.hide_option = False
         self.marked: set = set()
 
     # ---- Lifecycle ----------------------------------------------------------
@@ -70,7 +72,7 @@ class EraserTool(Tool):
         """Press: start a stroke and mark whatever is under the cursor. The
         modifier latches here — a whole stroke is one gesture, erase or hide."""
         self._stroke = True
-        self._hide = bool(ctx.modifiers & Qt.ShiftModifier)
+        self._hide = bool(ctx.modifiers & Qt.ShiftModifier) or self.hide_option
         self._mark(ctx.viewport, ctx.screen.x(), ctx.screen.y())
         ctx.viewport.update()
 

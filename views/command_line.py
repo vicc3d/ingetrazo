@@ -108,6 +108,7 @@ class CommandLine(QFrame):
         self._tool = None
         self._lines: list = []
         self._searching = False
+        self._hint = ""
         v = QVBoxLayout(self)
         v.setContentsMargins(8, 3, 8, 4)
         v.setSpacing(2)
@@ -139,7 +140,7 @@ class CommandLine(QFrame):
         if caption:
             self.prompt.setText(f"{name} · {tr(caption)}:" if name else f"{tr(caption)}:")
         else:
-            self.prompt.setText(tr("Command:"))
+            self.prompt.setText(f"{name}:" if name else tr("Command:"))
         if self.field.property("tecleando") != typing:
             self.field.setProperty("tecleando", typing)   # lit, as the box was
             self.field.style().unpolish(self.field)
@@ -147,9 +148,25 @@ class CommandLine(QFrame):
         if self.field.hasFocus():
             return
         # typed over the model: shown as it is typed; else the live reading
+        # and what the tool asks for (the status bar no longer says it)
+        self._live, self._typing = ("" if typing else value), typing
         self.field.setText(value if typing else "")
-        self.field.setPlaceholderText(
-            "" if typing else (value or tr("type a value, a sum or a command (F3)")))
+        self._show_placeholder()
+
+    def set_hint(self, hint: str) -> None:
+        """What the tool asks for now (views/status_hints.py), from the
+        window's status-hint refresh."""
+        if hint != self._hint:
+            self._hint = hint
+            self._show_placeholder()
+
+    def _show_placeholder(self) -> None:
+        if getattr(self, "_typing", False):
+            self.field.setPlaceholderText("")
+            return
+        ask = self._hint or tr("type a value, a sum or a command (F3)")
+        live = getattr(self, "_live", "")
+        self.field.setPlaceholderText(f"{live}   ·   {ask}" if live else ask)
 
     # ---- F3 ------------------------------------------------------------------------
     def start_search(self) -> None:
