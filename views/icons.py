@@ -1983,6 +1983,9 @@ def tool_cursor(key: str | None, plus: bool = False) -> QCursor | None:
     click (issue #29, @pacaeiro)."""
     if not key or key == "select":
         return None
+    drawn = _svg_cursor(key, plus)
+    if drawn is not None:
+        return drawn
     pencil = key in _PENCIL_TOOLS
     hot48 = _PENCIL_HOT if pencil else _CURSOR_HOTSPOTS.get(key)
     draw = _DRAW.get(key)
@@ -2052,6 +2055,98 @@ def tool_cursor(key: str | None, plus: bool = False) -> QCursor | None:
 
     hx = max(0, min(_CURSOR_SIZE - 1, round(hot48[0] * scale)))
     hy = max(0, min(_CURSOR_SIZE - 1, round(hot48[1] * scale)))
+    cursor = QCursor(out, hx, hy)
+    _cursor_cache[cache_key] = cursor
+    return cursor
+
+
+# ---- Cursors from the drawn icons (the contest proposal) -------------------------
+# The cursor IS the tool, as above — but the tool's own drawn icon, and its
+# hotspot is the icon's first accent dot: the accent marks where one clicks
+# (the icon rules of the proposal), so the cursor shows exactly where the
+# click lands. No accent dot: the middle of the accent shape (Push/Pull's
+# active face); no accent: the centre. The pencil of the drawing tools
+# goes (a metaphor of another program, the reason for the contest).
+
+_SVG_CURSOR_PX = 24          # the icon, at its master size
+_SVG_CURSOR_AT = (0, 8)      # bottom-left of the 32 px canvas: the guide «+» top-right
+
+
+def svg_hotspot(path) -> tuple:
+    """Where the click lands in a drawn icon, in its 24 px space."""
+    import re
+    text = path.read_text("utf-8")
+    acc = r'fill="#FF0000"'
+    for m in re.finditer(r"<circle\b[^>]*>", text, flags=re.I):
+        tag = m.group(0)
+        if re.search(acc, tag, flags=re.I):
+            cx = re.search(r'cx="([-\d.]+)"', tag)
+            cy = re.search(r'cy="([-\d.]+)"', tag)
+            if cx and cy:
+                return float(cx.group(1)), float(cy.group(1))
+    for m in re.finditer(r"<path\b[^>]*>", text, flags=re.I):
+        tag = m.group(0)
+        if re.search(acc, tag, flags=re.I) or re.search(r'stroke="#FF0000"', tag, flags=re.I):
+            d = re.search(r'\sd="([^"]+)"', tag)
+            nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", d.group(1))] if d else []
+            xs, ys = nums[0::2], nums[1::2]
+            if xs and ys:
+                return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    return 12.0, 12.0
+
+
+def _svg_cursor(key: str, plus: bool) -> QCursor | None:
+    if key not in _svg_files:
+        _svg_icon(key)                       # finds the files
+    main = _svg_files.get(key, (None, None))[0]
+    if main is None:
+        return None
+    import re
+    from PySide6.QtCore import QByteArray, QRectF
+    from PySide6.QtSvg import QSvgRenderer
+    ink, acc = _ink(), _accent()
+    app = QApplication.instance()
+    screen = app.primaryScreen() if app is not None else None
+    dpr = screen.devicePixelRatio() if screen is not None else 1.0
+    cache_key = ("svg", key, bool(plus), ink.rgb(), acc.rgb(), round(dpr, 2))
+    cached = _cursor_cache.get(cache_key)
+    if cached is not None:
+        return cached
+    text = main.read_text("utf-8")
+    text = re.sub(r"#000000\b|#000\b", ink.name(), text, flags=re.I)
+    text = re.sub(r"#FF0000\b|#F00\b", acc.name(), text, flags=re.I)
+    art = QPixmap(int(_CURSOR_SIZE * dpr), int(_CURSOR_SIZE * dpr))
+    art.setDevicePixelRatio(dpr)
+    art.fill(Qt.transparent)
+    p = QPainter(art)
+    p.setRenderHint(QPainter.Antialiasing, True)
+    ox, oy = _SVG_CURSOR_AT
+    QSvgRenderer(QByteArray(text.encode("utf-8"))).render(
+        p, QRectF(ox, oy, _SVG_CURSOR_PX, _SVG_CURSOR_PX))
+    if plus:                                 # the guide-mode plus (see above)
+        ppen = QPen(ink, 2.0)
+        ppen.setCapStyle(Qt.RoundCap)
+        p.setPen(ppen)
+        p.drawLine(QPointF(24, 4), QPointF(30, 4))
+        p.drawLine(QPointF(27, 1), QPointF(27, 7))
+    p.end()
+    halo_col = (QColor(255, 255, 255, 225) if ink.lightness() < 128
+                else QColor(28, 32, 38, 225))
+    halo = _silhouette(art, halo_col)
+    out = QPixmap(art.size())
+    out.setDevicePixelRatio(dpr)
+    out.fill(Qt.transparent)
+    p = QPainter(out)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            if dx or dy:
+                p.drawPixmap(QPointF(float(dx), float(dy)), halo)
+    p.drawPixmap(QPointF(0.0, 0.0), art)
+    p.end()
+    sx, sy = svg_hotspot(main)
+    k = _SVG_CURSOR_PX / 24.0
+    hx = max(0, min(_CURSOR_SIZE - 1, round(ox + sx * k)))
+    hy = max(0, min(_CURSOR_SIZE - 1, round(oy + sy * k)))
     cursor = QCursor(out, hx, hy)
     _cursor_cache[cache_key] = cursor
     return cursor
