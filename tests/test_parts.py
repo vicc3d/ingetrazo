@@ -261,6 +261,8 @@ def test_a_rename_survives_a_refresh_while_typing():
     win, scene = _window_with(cab)
     win.show()
     panel = win.tray.parts
+    if hasattr(win.tray, "studio"):      # a tab in a studio group: in front
+        win.tray.studio.show_panel("parts")
     panel.refresh()
     item = panel.tree.topLevelItem(2)
     panel.tree.editItem(item, 0)

@@ -2505,5 +2505,12 @@
  "Not understood: {text}": "Não entendido: {text}",
  "Under the model, as in AutoCAD: values, sums («2,40*3») and commands (R, «push»…); F3 searches here.": "Sob o modelo, como no AutoCAD: valores, contas («2,40*3») e comandos (R, «empurrar»…); F3 busca aqui.",
  "No toolbars: the whole window for the model (Tab over the model too). Hold V for the tools, hold the right button for actions.": "Sem barras de ferramentas: a janela inteira para o modelo (também Tab sobre o modelo). Segure V para as ferramentas e o botão direito para as ações.",
- "Immersive: hold V for the tools, hold the right button for actions (Tab or Ctrl+1: toolbars back).": "Imersivo: segure V para as ferramentas e o botão direito para as ações (Tab ou Ctrl+1: as barras voltam)."
+ "Immersive: hold V for the tools, hold the right button for actions (Tab or Ctrl+1: toolbars back).": "Imersivo: segure V para as ferramentas e o botão direito para as ações (Tab ou Ctrl+1: as barras voltam).",
+ "Fold / unfold (double click on the row)": "Recolher / expandir (clique duplo na linha)",
+ "Panel and group options": "Opções do painel e do grupo",
+ "Move «{name}» to a group of its own": "Separar «{name}» em um grupo próprio",
+ "Move «{name}» next to «{others}»": "Mover «{name}» junto a «{others}»",
+ "Fold this group": "Recolher este grupo",
+ "Unfold this group": "Expandir este grupo",
+ "Reset the panels": "Restaurar os painéis"
 }

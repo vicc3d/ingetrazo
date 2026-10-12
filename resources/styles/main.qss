@@ -114,3 +114,14 @@ QLabel#linea_historial { color: $texto_2; font-size: ${pequena}px; }
 QLabel#linea_pregunta { color: $texto; font-weight: $peso_titulo; }
 QLineEdit#linea_campo { padding: 3px 8px; }
 QLineEdit#linea_campo[tecleando="true"] { border: 1px solid $acento; background: $acento_suave; }
+
+/* the studio panels (views/studio.py): groups of tabs, one row on top */
+QFrame#grupo_paneles { background: $superficie; border: 1px solid $borde; border-radius: ${r_panel}px; }
+QWidget#cabecera_grupo { background: $fondo; border-bottom: 1px solid $borde;
+    border-top-left-radius: ${r_panel}px; border-top-right-radius: ${r_panel}px; }
+QTabBar#pestanas_grupo::tab { padding: 6px 8px 5px 8px; }
+QToolButton#boton_grupo { color: $texto_2; border: none; padding: 2px 6px; font-size: 14px; }
+QToolButton#boton_grupo:hover { color: $texto; background: $hover; border-radius: ${r_control}px; }
+QToolButton#boton_grupo::menu-indicator { image: none; width: 0; }
+QScrollArea#pagina_panel { background: transparent; border: none; }
+QScrollArea#pagina_panel > QWidget > QWidget { background: transparent; }

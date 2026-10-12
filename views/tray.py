@@ -3836,14 +3836,28 @@ class Tray(QDockWidget):
         # Styles, Shadows and Dimension style are NOT here: they live in
         # their own on-demand docks (toolbar toggles) — the always-open tray
         # was drowning.
-        self.setWidget(_scrolled([
+        sections = [
             (tr("Entity info"), self.entity_info),
             (tr("Layers"), self.layers),
             (tr("Scenes"), self.scenes),
             (tr("Materials"), self.materials),
             (tr("Components"), self.components),
             (tr("Parts"), self.parts),
-        ]))
+        ]
+        from views import studio
+        if studio.enabled():
+            # The contest proposal's studio panels (views/studio.py): the
+            # same panels in groups of tabs instead of one long scroll.
+            keys = ("entity", "layers", "scenes", "materials", "components", "parts")
+            self.studio = studio.Studio(
+                [(k, t, w) for k, (t, w) in zip(keys, sections)],
+                factory=[["entity"], ["layers", "scenes", "components", "parts"],
+                         ["materials"]],
+                natural=("entity",))
+            self.studio.setMinimumWidth(240)
+            self.setWidget(self.studio)
+        else:
+            self.setWidget(_scrolled(sections))
 
     def on_scene_changed(self) -> None:
         self.entity_info.refresh()

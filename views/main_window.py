@@ -523,6 +523,9 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.RightDockWidgetArea, self.tray)
         self.addDockWidget(Qt.RightDockWidgetArea, self.bim_tray)
         self.addDockWidget(Qt.RightDockWidgetArea, self.georef_tray)
+        # The tray tabs on top, as the studio groups' (the contest proposal).
+        from PySide6.QtWidgets import QTabWidget
+        self.setTabPosition(Qt.RightDockWidgetArea, QTabWidget.North)
         self.tabifyDockWidget(self.tray, self.bim_tray)
         self.tabifyDockWidget(self.bim_tray, self.georef_tray)
         # The trays are tabbed: the tab bar already names the active panel,
