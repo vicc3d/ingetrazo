@@ -1384,6 +1384,9 @@ class MainWindow(QMainWindow):
         # the next one — and no tool reads Tab (views/shortcuts.py only
         # keeps it from being bound).
         self.viewport.installEventFilter(_TabImmersive(self))
+        self._handle_tip = _HandleTip(self)
+        for tb in self.findChildren(QToolBar):
+            tb.installEventFilter(self._handle_tip)
 
         # Where the Measurements box is (the contest proposal's P2).
         place_menu = window_menu.addMenu(tr("Measurements box"))
@@ -6482,6 +6485,23 @@ class MainWindow(QMainWindow):
         except Exception:  # noqa: BLE001 — never block quitting on cleanup
             pass
         super().closeEvent(event)
+
+
+class _HandleTip(QObject):
+    """«Drag to move the bar» over a toolbar's handle only — the toolbar's
+    own tooltip would show over every gap between its buttons."""
+
+    def eventFilter(self, obj, ev) -> bool:
+        if ev.type() == QEvent.ToolTip and isinstance(obj, QToolBar) and obj.isMovable():
+            from PySide6.QtWidgets import QToolTip
+            p = ev.pos()
+            near = p.x() < 12 if obj.orientation() == Qt.Horizontal else p.y() < 12
+            if near:
+                QToolTip.showText(ev.globalPos(), tr("Drag to move the bar"), obj)
+            else:
+                QToolTip.hideText()
+            return True
+        return False
 
 
 class _TabImmersive(QObject):

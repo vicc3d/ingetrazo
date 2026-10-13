@@ -27,6 +27,8 @@ QMenu::separator { height: 1px; background: $borde; margin: 4px 8px; }
 
 /* toolbars and their buttons */
 QToolBar { background: $fondo; border: none; spacing: 2px; padding: 3px; }
+QToolBar::handle:horizontal { image: url($asa_h); width: 8px; margin: 0 2px; }
+QToolBar::handle:vertical { image: url($asa_v); height: 8px; margin: 2px 0; }
 QToolBar:left { border-right: 1px solid $borde; }
 QToolBar:right { border-left: 1px solid $borde; }
 QToolBar::separator { background: $borde; width: 1px; height: 1px; margin: 4px; }

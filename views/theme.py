@@ -152,7 +152,32 @@ def _stylesheet(t: dict) -> str:
     from string import Template
     from core.paths import app_root
     qss = app_root() / "resources" / "styles" / "main.qss"
-    return Template(qss.read_text("utf-8")).safe_substitute(t)
+    return Template(qss.read_text("utf-8")).safe_substitute(
+        dict(t, **_handle_images(t["texto_2"])))
+
+
+_HANDLE_DIR = None
+
+
+def _handle_images(color: str) -> dict:
+    """The toolbars' drag handle (the contest proposal: two thin parallel
+    lines, Victor 13-10) in the theme's secondary ink. QSS takes an image,
+    not a colour, so one small SVG per colour, written once per session:
+    $asa_h stands upright (horizontal toolbar), $asa_v lies down."""
+    global _HANDLE_DIR
+    import tempfile
+    from pathlib import Path
+    if _HANDLE_DIR is None:
+        _HANDLE_DIR = Path(tempfile.mkdtemp(prefix="ingetrazo-asas-"))
+    name = color.lstrip("#").lower()
+    h, v = _HANDLE_DIR / f"asa-h-{name}.svg", _HANDLE_DIR / f"asa-v-{name}.svg"
+    if not h.exists():
+        line = f'stroke="{color}" stroke-width="1" stroke-linecap="round"'
+        h.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 16" '
+                     f'width="8" height="16"><path d="M2.5,2V14M5.5,2V14" {line}/></svg>')
+        v.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 8" '
+                     f'width="16" height="8"><path d="M2,2.5H14M2,5.5H14" {line}/></svg>')
+    return {"asa_h": h.as_posix(), "asa_v": v.as_posix()}
 
 
 def install_fonts() -> None:

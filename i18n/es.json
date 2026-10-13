@@ -2533,5 +2533,6 @@
  "Name of the workspace (it starts as the current one):": "Nombre del espacio (empieza igual que el actual):",
  "Reset this workspace": "Restablecer este espacio",
  "Delete this workspace": "Borrar este espacio",
- "Rename workspace": "Renombrar espacio"
+ "Rename workspace": "Renombrar espacio",
+ "Drag to move the bar": "Arrastra para mover la barra"
 }
