@@ -148,3 +148,7 @@ QPushButton[rol="icono"], QPushButton[rol="icono_peligro"] {
 QPushButton[rol="icono"]:hover { background: $hover; border-color: $linea; }
 QPushButton[rol="icono"]:pressed { background: $presionado; }
 QPushButton[rol="icono_peligro"]:hover { border-color: $peligro; background: $hover; }
+
+/* an extension's panel (views/studio.py DockHead): the groups' header row */
+QWidget#cabecera_dock { background: $superficie; border: 1px solid $linea; border-bottom: 1px solid $borde;
+    border-top-left-radius: ${r_panel}px; border-top-right-radius: ${r_panel}px; margin: 0 6px 0 4px; }

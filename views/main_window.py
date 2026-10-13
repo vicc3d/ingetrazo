@@ -2087,6 +2087,12 @@ class MainWindow(QMainWindow):
                 self.tabifyDockWidget(anchor, dock)
         self._extension_docks.append(dock)
         self._keep_docked(dock)
+        # an extension's panel looks like the core's: the studio groups'
+        # header row on top (its name as the tab). Its widget stays the
+        # dock's own — dock.widget() is the extension's, as the API says.
+        from views import studio
+        if studio.enabled():
+            dock.setTitleBarWidget(studio.DockHead(dock))
         from views import top_bar               # its workspace, or hidden
         top_bar.fit_new_dock(self, dock)
         menu = getattr(self, "_panels_menu", None)

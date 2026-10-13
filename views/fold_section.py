@@ -28,9 +28,12 @@ class FoldSection(QWidget):
         self.header.setCheckable(True)
         self.header.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.header.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.header.setStyleSheet("QToolButton { border: none; "
-                                  "font-weight: bold; text-align: left; "
-                                  "padding: 3px 0; }")
+        # a section title of the panel, as the system's (small, muted): the
+        # panel's own name is the studio group's row above it
+        from views.theme import style as theme_style
+        theme_style(self.header, "QToolButton {{ border: none; color: {muted}; "
+                                 "font-size: 11px; text-align: left; "
+                                 "padding: 6px 0 2px 0; }}")
         lay.addWidget(self.header)
         self.body = QFrame()
         self.body.setFrameShape(QFrame.StyledPanel)

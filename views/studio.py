@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QMenu, QScrollArea,
 from core.i18n import tr
 
 KEY = "ui/studio_tray/layout"
+HEAD_HEIGHT = 34
 
 
 def _settings():
@@ -67,8 +68,10 @@ class Studio(QWidget):
         self._factory = [list(g) for g in factory]
         self._natural = set(natural)
         self._col = QVBoxLayout(self)
-        # 4 at the bottom: the last group ends where the command line does
-        self._col.setContentsMargins(4, 6, 6, 4)
+        # 0 on top: the first group's line meets the tool options bar's
+        # beside it (Victor, 13-10: «un pequeño escalón»); 4 at the bottom:
+        # the last group ends where the command line does
+        self._col.setContentsMargins(4, 0, 6, 4)
         self._col.setSpacing(6)
         self.groups: list = []          # docked, top to bottom
         self.floating: list = []        # out as windows
@@ -292,6 +295,9 @@ class _Group(QFrame):
         col.setSpacing(0)
         self.head = QWidget(objectName="cabecera_grupo")
         self.head.setAttribute(Qt.WA_StyledBackground, True)
+        # the tool options bar's height (35 = 1 line + 34): both rows end on
+        # the same pixel, the side and the model read as one band
+        self.head.setFixedHeight(HEAD_HEIGHT)
         h = QHBoxLayout(self.head)
         h.setContentsMargins(4, 0, 2, 0)
         h.setSpacing(0)
@@ -474,3 +480,26 @@ def _page(widget: QWidget) -> QScrollArea:
     _let_narrow(widget)
     scroll.setWidget(widget)
     return scroll
+
+
+class DockHead(QWidget):
+    """The studio groups' header row for a panel that is a dock of its own
+    (an extension's: Render, the AI tab): its title as the one tab, the
+    same height and lines, so every panel at the side starts alike. Set as
+    the dock's title-bar widget; the dock's content is left as it is."""
+
+    def __init__(self, dock) -> None:
+        super().__init__(dock)
+        self.setObjectName("cabecera_dock")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setFixedHeight(HEAD_HEIGHT + 1)            # + the top line
+        h = QHBoxLayout(self)
+        h.setContentsMargins(5, 1, 2, 0)
+        h.setSpacing(0)
+        self.tabs = QTabBar(objectName="pestanas_grupo")
+        self.tabs.setDrawBase(False)
+        self.tabs.setExpanding(False)
+        self.tabs.addTab(dock.windowTitle())
+        dock.windowTitleChanged.connect(lambda t: self.tabs.setTabText(0, t))
+        h.addWidget(self.tabs)
+        h.addStretch(1)

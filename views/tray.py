@@ -4027,7 +4027,15 @@ class BimTray(QDockWidget):
                          | QDockWidget.DockWidgetFloatable
                          | QDockWidget.DockWidgetClosable)
         self.bim = BimPanel(window)
-        self.setWidget(_scrolled([(tr("BIM tagging"), self.bim)]))
+        from views import studio
+        if studio.enabled():
+            # a studio group, as Properties and Terrain (views/studio.py)
+            self.studio = studio.Studio([("bim", tr("BIM"), self.bim)],
+                                        factory=[["bim"]], key="ui/studio_tray/bim")
+            self.studio.setMinimumWidth(240)
+            self.setWidget(self.studio)
+        else:
+            self.setWidget(_scrolled([(tr("BIM tagging"), self.bim)]))
 
     def on_scene_changed(self) -> None:
         self.bim.refresh()
