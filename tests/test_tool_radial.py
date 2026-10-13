@@ -21,6 +21,15 @@ _app = QApplication.instance() or QApplication([])
 def window(tmp_path, monkeypatch):
     QSettings.setDefaultFormat(QSettings.IniFormat)
     QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path))
+    # a first run: no workspace a window of an earlier test left saved
+    import views.top_bar as tb
+    for st in (QSettings(), tb.QSettings()):
+        st.remove("ui/workspace")
+        st.remove("ui/workspaces")
+        st.remove("ui/window_state")
+        # the compact top bar on: a classic-mode test before (Marco's
+        # toolbar and tray tests) must not leave this one without it
+        st.setValue("ui/compact_top_bar", "1")
     app = _app
     from views.main_window import MainWindow
     win = MainWindow()
@@ -293,12 +302,90 @@ def test_the_document_says_whether_it_is_saved(window):
     assert row.state.text() == "saved"
 
 
+def _ws(window, key):
+    row = window._top_row
+    row.tabs.setCurrentIndex(row._keys.index(key))
+    QApplication.processEvents()
+
+
+def _side(window):
+    from PySide6.QtWidgets import QDockWidget
+    return {d.objectName() for d in window.findChildren(QDockWidget) if d.isVisible()}
+
+
+def _bars(window):
+    from views.top_bar import KNOWN_TOOLBARS
+    return {tb.objectName() for tb in window.findChildren(QToolBar)
+            if tb.isVisible() and tb.objectName() in KNOWN_TOOLBARS}
+
+
 def test_workspaces_show_their_panel(window):
-    tabs = window._top_row.tabs
-    tabs.setCurrentIndex(2)                                  # BIM
+    _ws(window, "bim")
     assert window.bim_tray.isVisible()
-    tabs.setCurrentIndex(0)                                  # Model
-    assert window.tray.isVisible()
+    _ws(window, "model")
+    assert window.tray.isVisible() and not window.bim_tray.isVisible()
+
+
+def test_each_workspace_shows_only_its_own(window):
+    from views.top_bar import FACTORY
+    for key in ("bim", "site", "model"):
+        _ws(window, key)
+        window._top_row.reset()                              # its factory setup
+        want = {d for d in FACTORY[key]["docks"]
+                if window.findChild(__import__('PySide6.QtWidgets', fromlist=['QDockWidget']).QDockWidget, d) is not None}
+        assert _side(window) == want, key
+        assert _bars(window) == set(FACTORY[key]["toolbars"]), key
+
+
+def _panels(window):
+    return [g.keys for g in window.tray.studio.groups]
+
+
+def test_each_workspace_places_its_own_panels(window):
+    from views.top_bar import FACTORY
+    for key in ("present", "bim", "model"):
+        _ws(window, key)
+        assert _panels(window) == FACTORY[key]["panels"], key
+    _ws(window, "present")
+    assert ["scenes"] in _panels(window)                     # Scenes on its own
+
+
+def test_panel_arrangement_is_kept_per_workspace(window):
+    _ws(window, "bim")
+    st = window.tray.studio
+    st.move("layers", None)                                  # the user's own
+    mine = _panels(window)
+    _ws(window, "model")
+    assert _panels(window) != mine
+    _ws(window, "bim")
+    assert _panels(window) == mine
+    window._top_row.reset()
+    from views.top_bar import FACTORY
+    assert _panels(window) == FACTORY["bim"]["panels"]
+
+
+def test_a_workspace_keeps_what_the_user_changes(window):
+    _ws(window, "site")
+    window.toolbars["solids"].show()                         # the user's own
+    _ws(window, "model")
+    _ws(window, "site")
+    assert window.toolbars["solids"].isVisible()
+    window._top_row.reset()
+    assert not window.toolbars["solids"].isVisible()
+
+
+def test_a_workspace_of_ones_own(window):
+    row = window._top_row
+    key = row.add_workspace("Mi espacio")                   # from Modeling
+    window.toolbars["walkthrough"].show()                   # changed in it
+    assert row.tabs.tabText(row._keys.index(key)) == "Mi espacio"
+    assert row.tabs.tabText(row.tabs.count() - 1) == "+"
+    _ws(window, "model")
+    assert not window.toolbars["walkthrough"].isVisible()
+    _ws(window, key)
+    assert window.toolbars["walkthrough"].isVisible()
+    row.delete(row._keys.index(key))
+    assert key not in row._keys and row._keys[row._current] == "model"
 
 
 def test_document_opens_the_composer_and_stays_on_model(window, monkeypatch):
@@ -594,3 +681,29 @@ def test_a_value_from_the_line_is_said_once(window):
     line.field.setText("1+1")
     line._enter()
     assert line.history.text().count("1+1") == 1
+
+
+
+# ---- workspaces keep Marco's tray rules for their own side -------------------
+
+def test_the_window_menu_brings_any_tray_into_the_workspace(window):
+    _ws(window, "model")
+    assert window.georef_tray.isHidden()                     # not Modeling's
+    window.set_tray_shown(window.georef_tray, True)          # Window ▸ Panels
+    assert not window.georef_tray.isHidden()
+    _ws(window, "bim")
+    _ws(window, "model")
+    assert not window.georef_tray.isHidden()                 # kept in Modeling
+
+
+def test_no_tray_floats_after_a_workspace_switch(window):
+    from PySide6.QtWidgets import QDockWidget
+    _ws(window, "present")
+    d = window.findChild(QDockWidget, "extension_render_blender")
+    if d is None:
+        pytest.skip("no Render extension in this build")
+    d.setFeatures(d.features() | QDockWidget.DockWidgetFloatable)
+    d.setFloating(True)
+    _ws(window, "model")
+    _ws(window, "present")
+    assert not d.isFloating()

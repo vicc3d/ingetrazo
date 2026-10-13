@@ -311,6 +311,10 @@ class MainWindow(QMainWindow):
         self._restore_tool_layout(st)
         # a saved layout knows the command line too: the setting decides
         self._command_line.setVisible(self._measure_place == "command")
+        # back on the workspace the last session ended in (views/top_bar.py)
+        row = getattr(self, "_top_row", None)
+        if row is not None:
+            row.start()
         # Packed on the first show (see showEvent): the toolbars have no
         # geometry to read their order from until the window is laid out.
         self._toolbars_packed = False
@@ -2069,12 +2073,19 @@ class MainWindow(QMainWindow):
         - **a way back** when closed: Window ▸ Panels lists every tab."""
         if not self.restoreDockWidget(dock):
             self.addDockWidget(Qt.RightDockWidgetArea, dock)
-            anchor = next((d for d in reversed(self._sidebar_docks())
-                           if d is not dock and d.objectName() != dock.objectName()), None)
+            # with a tray in sight: with workspaces a hidden one (another
+            # workspace's) can sit last in the list, and the panel landed
+            # in a tab group nobody sees
+            others = [d for d in reversed(self._sidebar_docks())
+                      if d is not dock and d.objectName() != dock.objectName()]
+            anchor = next((d for d in others if not d.isHidden()),
+                          others[0] if others else None)
             if anchor is not None:
                 self.tabifyDockWidget(anchor, dock)
         self._extension_docks.append(dock)
         self._keep_docked(dock)
+        from views import top_bar               # its workspace, or hidden
+        top_bar.fit_new_dock(self, dock)
         menu = getattr(self, "_panels_menu", None)
         if menu is not None:
             self._fill_panels_menu(menu)
@@ -6452,10 +6463,13 @@ class MainWindow(QMainWindow):
         act = getattr(self, "_act_clean_screen", None)
         clean_state = getattr(self, "_clean_screen_state", None)
         st = QSettings()
-        st.setValue("ui/window_state",
-                    clean_state if (act is not None and act.isChecked()
-                                    and clean_state is not None)
-                    else self.saveState())
+        state = (clean_state if (act is not None and act.isChecked()
+                                 and clean_state is not None)
+                 else self.saveState())
+        st.setValue("ui/window_state", state)
+        row = getattr(self, "_top_row", None)
+        if row is not None:                      # the workspace keeps it too
+            row.save_current(state)
         st.setValue("ui/window_geometry", self.saveGeometry())
         # Free every GL texture while a GL context still exists — the survey
         # atlases (hundreds of MB), the tile and terrain textures, and the

@@ -27,6 +27,12 @@ def settings_file(tmp_path, monkeypatch):
     import views.main_window as mw
     monkeypatch.setattr(qc, "QSettings", factory)
     monkeypatch.setattr(mw, "QSettings", factory)
+    import views.top_bar as tb
+    monkeypatch.setattr(tb, "QSettings", factory)
+    # Marco's factory placement of every toolbar: the classic layout. With
+    # the contest proposal's workspaces each shows its own set (their tests:
+    # test_tool_radial.py); the classic mode is kept as it was.
+    factory().setValue("ui/compact_top_bar", "0")
     return path
 
 

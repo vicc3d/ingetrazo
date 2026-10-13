@@ -2527,5 +2527,11 @@
  "Location": "Ubicación",
  "Orientation": "Orientación",
  "Map": "Mapa",
- "Delete every loaded survey point (Ctrl+Z brings them back)": "Borrar todos los puntos cargados (Ctrl+Z los recupera)"
+ "Delete every loaded survey point (Ctrl+Z brings them back)": "Borrar todos los puntos cargados (Ctrl+Z los recupera)",
+ "A workspace of your own: made from the current one, with the name you give it.": "Un espacio propio: se crea a partir del actual, con el nombre que le pongas.",
+ "New workspace": "Espacio nuevo",
+ "Name of the workspace (it starts as the current one):": "Nombre del espacio (empieza igual que el actual):",
+ "Reset this workspace": "Restablecer este espacio",
+ "Delete this workspace": "Borrar este espacio",
+ "Rename workspace": "Renombrar espacio"
 }

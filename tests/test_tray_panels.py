@@ -17,11 +17,16 @@ from PySide6.QtWidgets import QApplication, QTabBar
 @pytest.fixture
 def win():
     QApplication.instance() or QApplication([])
+    # The classic tray tabs (every tray, a menu entry each): with the contest
+    # proposal's workspaces the side is the workspace's own (its tests:
+    # test_tool_radial.py); the classic mode is kept as it was.
+    QSettings().setValue("ui/compact_top_bar", "0")
     from views.main_window import MainWindow
     w = MainWindow()
     yield w
     w._saved_version = w.viewport.scene.version
     w.close()
+    QSettings().remove("ui/compact_top_bar")
 
 
 def _dock(win, name):

@@ -145,6 +145,7 @@ class Studio(QWidget):
                 g.stack.removeWidget(self._pages[k])
                 self._pages[k].setParent(self)
             self._col.removeWidget(g)
+            g.hide()                 # gone now, not at the next event turn
             g.deleteLater()
         old = getattr(self, "_filler", None)
         if old is not None:
@@ -155,6 +156,11 @@ class Studio(QWidget):
             g = _Group(self, keys)
             self.groups.append(g)
             self._col.addWidget(g)
+        placed = {k for g in self.groups for k in g.keys}
+        for k, page in self._pages.items():      # a workspace without them
+            if k not in placed:
+                page.setParent(self)
+                page.hide()
         # takes the room when every group is folded: the rows gather on top
         self._filler = QWidget()
         self._col.addWidget(self._filler)
@@ -220,6 +226,41 @@ class Studio(QWidget):
                 g.set_floating(True, was_out[g.keys[0]], save=False)
         self.show_panel(key)
         self._save()
+
+    # ---- workspaces (views/top_bar.py): one arrangement each ----------------
+    def profile_key(self, profile: str) -> str:
+        return KEY if profile == "model" else f"ui/studio_tray/{profile}"
+
+    def set_profile(self, profile: str, factory) -> None:
+        """Show the arrangement of the workspace ``profile``: the one the
+        user left there, or ``factory`` (groups of panel keys). The one
+        shown so far is kept for its own workspace first."""
+        self._dock_all()
+        self._save()
+        self._key = self.profile_key(profile)
+        self._factory = [[k for k in g if k in self._pages] for g in factory]
+        self._factory = [g for g in self._factory if g]
+        self._build(self._saved() or self._factory, self._saved_folded())
+        self._float_saved()
+
+    def reset_profile(self, profile: str, groups) -> None:
+        """``profile`` back to ``groups``, discarding what it was made into
+        (not saved first, as a switch would)."""
+        self._dock_all()
+        self._key = self.profile_key(profile)
+        self._factory = [[k for k in g if k in self._pages] for g in groups]
+        self._factory = [g for g in self._factory if g]
+        _settings().remove(self._key)
+        self._build(self._factory)
+        self._save()
+
+    def copy_profile(self, profile: str) -> None:
+        """The arrangement shown now becomes ``profile``'s (a workspace of
+        one's own starts as the current one)."""
+        self._save()
+        data = _settings().value(self._key, "")
+        _settings().setValue(self.profile_key(profile), data)
+        self._key = self.profile_key(profile)
 
     def reset(self) -> None:
         self._dock_all()

@@ -17,6 +17,7 @@ def window(tmp_path):
     QSettings.setDefaultFormat(QSettings.IniFormat)
     QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, str(tmp_path))
     QSettings().clear()
+    QSettings().setValue("ui/compact_top_bar", "1")
     from views.main_window import MainWindow
     win = MainWindow()
     win.resize(1300, 850)
