@@ -1887,11 +1887,10 @@ def ui_icon(key: str, danger: bool = False) -> QIcon:
     path = app_root() / "resources" / "icons" / "ui" / f"{key}.svg"
     if not path.exists():
         return QIcon()
-    ink = _ink().name()
-    if danger:
-        from views.theme import tokens
-        ink = tokens().get("peligro") or "#c0392b"
-    acc = _accent().name()
+    ink, acc = _ink().name(), _accent().name()
+    if danger:                  # the whole icon in the danger colour, its
+        from views.theme import tokens          # accent too (not orange)
+        ink = acc = tokens().get("peligro") or "#c0392b"
     cached = _ui_cache.get((key, ink, acc))
     if cached is None:
         cached = _render_svg_icon(path, None, ink, acc)
