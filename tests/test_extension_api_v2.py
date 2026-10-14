@@ -275,7 +275,9 @@ def test_the_model_is_parked_and_comes_back(win):
     assert app.workspace() is ws
     assert win.viewport.scene is ws.scene and win.viewport.history is ws.history
     assert ws.scene.version > model.version              # no render cache is shared
-    assert win.windowTitle() == "IngeTrazo — job.xyz"
+    # the workspace's title (with the compact top bar the document comes
+    # first: «job.xyz — IngeTrazo»; classic: «IngeTrazo — job.xyz»)
+    assert win.windowTitle() in ("IngeTrazo — job.xyz", "job.xyz — IngeTrazo")
     assert not app.enter_workspace(FakeWorkspace())      # one at a time
     assert app.leave_workspace()
     assert win.viewport.scene is model and win.viewport.history is history
@@ -300,7 +302,7 @@ def test_file_actions_and_the_title_go_to_the_workspace(win):
     _app_for(win).enter_workspace(ws)
     ws.dirty = True
     win._update_title()
-    assert win.windowTitle().endswith("job.xyz *")
+    assert "job.xyz *" in win.windowTitle()             # either title order
     assert win._is_dirty()
     win._on_save()
     assert ws.saved == 1 and not win._is_dirty()

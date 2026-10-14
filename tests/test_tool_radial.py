@@ -296,9 +296,9 @@ def test_menu_shortcuts_still_fire(window):
 
 def test_the_document_says_whether_it_is_saved(window):
     row = window._top_row
-    window.setWindowTitle("IngeTrazo — casa.igz *")
+    window.setWindowTitle("casa.igz * — IngeTrazo")
     assert row.name.text() == "casa.igz" and row.state.text() == "not saved"
-    window.setWindowTitle("IngeTrazo — casa.igz")
+    window.setWindowTitle("casa.igz — IngeTrazo")
     assert row.state.text() == "saved"
 
 
@@ -708,3 +708,28 @@ def test_no_tray_floats_after_a_workspace_switch(window):
     _ws(window, "model")
     _ws(window, "present")
     assert not d.isFloating()
+
+
+
+# ---- the sidebar switch (top row) and the chevron on the line ---------------
+
+def test_the_top_row_switch_folds_the_sidebar(window):
+    row = window._top_row
+    assert window._act_sidebar.isChecked()
+    row.side.click()
+    QApplication.processEvents()
+    assert not window._act_sidebar.isChecked() and window.tray.isHidden()
+    assert row.side.property("ui_icon") == "sidebar-closed"
+    row.side.click()
+    QApplication.processEvents()
+    assert window._act_sidebar.isChecked() and not window.tray.isHidden()
+
+
+def test_the_chevron_shows_only_near_the_line(window):
+    h = window._sidebar_handle
+    window._handle_near = False
+    window._place_sidebar_handle()
+    assert not h.isVisible()
+    window._handle_near = True
+    window._place_sidebar_handle()
+    assert h.isVisible()

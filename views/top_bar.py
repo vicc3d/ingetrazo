@@ -123,6 +123,7 @@ def apply_factory(window, key: str) -> None:
     for tb in window.findChildren(QToolBar):
         if tb.objectName() in KNOWN_TOOLBARS:
             tb.setVisible(tb.objectName() in setup["toolbars"])
+    _one_row(window)
 
 
 def _studio(window):
@@ -143,6 +144,28 @@ def fit_new_dock(window, dock) -> None:
     setup = FACTORY.get(key)
     if setup is not None and name not in setup["docks"]:
         dock.hide()
+
+
+def _one_row(window) -> None:
+    """The workspace's top toolbars on one line when they fit: Marco's
+    factory layout put View on a second line, and with the fewer toolbars
+    a workspace shows that line held six icons and ~40 px of nothing
+    (Victor, 13-10). Too wide for the screen: the lines are left as they
+    are (Qt does not wrap toolbars by itself)."""
+    tops = [tb for tb in window.findChildren(QToolBar)
+            if tb.objectName() in KNOWN_TOOLBARS and not tb.isHidden()
+            and window.toolBarArea(tb) == Qt.TopToolBarArea]
+    if len(tops) < 2:
+        return
+    room = window.width()
+    if room < 600:                               # not laid out yet
+        screen = window.screen()
+        room = screen.availableGeometry().width() if screen is not None else 1280
+    if sum(tb.sizeHint().width() for tb in tops) + 24 > room:
+        return
+    for tb in tops:
+        if window.toolBarBreak(tb):
+            window.removeToolBarBreak(tb)
 
 
 def enabled() -> bool:
@@ -170,6 +193,9 @@ def install(window) -> None:
     mb.setCornerWidget(bar, Qt.TopRightCorner)
     window._top_row = bar
     mb.installEventFilter(_Stretch(bar, mb))
+    update = getattr(window, "_update_title", None)
+    if update is not None:                       # the document first, now
+        update()
 
 
 
@@ -223,7 +249,20 @@ class _TopRow(QWidget):
                                 "its own arrangement of toolbars and panels."))
         c.addWidget(self.tabs)
         grid.addWidget(capsule, 0, 1, Qt.AlignCenter)
-        grid.addWidget(QWidget(), 0, 2)
+        # right end: the side panel's own switch (Figma, VS Code): the line
+        # between the model and the panel keeps only a chevron that shows
+        # when the mouse comes near (Victor, 13-10)
+        right = QWidget()
+        rh = QHBoxLayout(right)
+        rh.setContentsMargins(0, 0, 0, 0)
+        rh.addStretch(1)
+        from PySide6.QtWidgets import QToolButton
+        self.side = QToolButton(objectName="boton_lateral")
+        self.side.setAutoRaise(True)
+        self.side.setCursor(Qt.PointingHandCursor)
+        self.side.clicked.connect(self._toggle_side)
+        rh.addWidget(self.side)
+        grid.addWidget(right, 0, 2)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(2, 1)
         self._current = 0
@@ -243,12 +282,33 @@ class _TopRow(QWidget):
 
     # ---- the document -----------------------------------------------------
     def _title(self, title: str) -> None:
-        text = title.split(" — ", 1)[1] if " — " in title else title
+        # «name * — IngeTrazo» (views/main_window.py _compose_title), or the
+        # classic «IngeTrazo — name *»
+        if title.endswith(" — IngeTrazo"):
+            text = title[: -len(" — IngeTrazo")]
+        else:
+            text = title.split(" — ", 1)[1] if " — " in title else title
         dirty = text.endswith(" *")
         self.name.setText(text[:-2] if dirty else text)
         self.state.setText(tr("not saved") if dirty else tr("saved"))
 
     # ---- the workspaces ---------------------------------------------------
+    def _toggle_side(self) -> None:
+        act = getattr(self._window, "_act_sidebar", None)
+        if act is not None:
+            act.setChecked(not act.isChecked())
+
+    def show_side_state(self, on: bool) -> None:
+        """The switch shows the panel open (column filled) or folded."""
+        from PySide6.QtCore import QSize
+        from views.icons import ui_icon
+        key = "sidebar" if on else "sidebar-closed"
+        self.side.setIcon(ui_icon(key))
+        self.side.setProperty("ui_icon", key)          # re-tinted with the theme
+        self.side.setIconSize(QSize(18, 18))
+        tip = tr("Show or hide the sidebar")
+        self.side.setToolTip(f"{tip} (Ctrl+F5)")
+
     def _studio_profile(self, key: str) -> None:
         studio = _studio(self._window)
         if studio is None:
@@ -278,6 +338,10 @@ class _TopRow(QWidget):
             apply_factory(self._window, "model")
             st.setValue("ui/workspace/current", "model")
         self._keep_docked()
+        act = getattr(self._window, "_act_sidebar", None)
+        if act is not None:
+            act.toggled.connect(self.show_side_state)
+            self.show_side_state(act.isChecked())
 
     def _keep_docked(self) -> None:
         """Marco's rule (29-09): no tray floats; one a workspace saved

@@ -16,7 +16,7 @@
 QToolTip { background: $superficie; color: $texto; border: 1px solid $borde; padding: 4px 6px; }
 
 /* menus */
-QMenuBar { background: $hondo; color: $texto_2; border-bottom: 1px solid $linea; }
+QMenuBar { background: $fondo; color: $texto_2; border-bottom: 1px solid $linea; }
 QMenuBar::item { background: transparent; padding: 4px 8px; border-radius: ${r_control}px; }
 QMenuBar::item:selected, QMenuBar::item:pressed { background: $hover; color: $texto; }
 QMenu { background: $superficie; color: $texto; border: 1px solid $borde; padding: 4px; }
@@ -156,3 +156,10 @@ QWidget#cabecera_dock { background: $superficie; border: 1px solid $linea; borde
 QStackedWidget#pie_grupo { background: $superficie; border-top: 1px solid $borde;
     border-bottom-left-radius: ${r_panel}px; border-bottom-right-radius: ${r_panel}px; }
 QWidget#acciones_panel { background: transparent; }
+
+/* the sidebar's chevron on the line (shown near the mouse) and its switch
+   in the top row (views/top_bar.py) */
+QToolButton#sidebar_handle { background: $superficie; border: 1px solid $linea; border-radius: 10px; padding: 0; }
+QToolButton#sidebar_handle:hover { background: $acento; border-color: $acento; }
+QToolButton#boton_lateral { border: 1px solid transparent; border-radius: ${r_control}px; padding: 3px; }
+QToolButton#boton_lateral:hover { background: $hover; }

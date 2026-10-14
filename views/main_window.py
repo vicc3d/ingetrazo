@@ -1628,16 +1628,24 @@ class MainWindow(QMainWindow):
 
         btn = QToolButton(self)
         btn.setObjectName("sidebar_handle")
-        btn.setFixedSize(14, 56)
         btn.setIconSize(QSize(12, 12))
         btn.setIcon(tool_icon("side_collapse"))
         btn.setToolTip(act.toolTip())
         btn.setCursor(Qt.PointingHandCursor)
         btn.setAutoRaise(True)
-        btn.setStyleSheet(
-            "QToolButton { background: palette(mid); border: none;"
-            " border-radius: 4px; }"
-            "QToolButton:hover { background: rgb(243, 115, 41); }")
+        from views.theme import tokens
+        if tokens():
+            # the contest proposal: a small round chevron that shows only
+            # when the mouse comes near the line (the switch lives in the
+            # top row); styled by the theme sheet (#sidebar_handle)
+            btn.setFixedSize(20, 20)
+        else:
+            btn.setFixedSize(14, 56)
+            btn.setStyleSheet(
+                "QToolButton { background: palette(mid); border: none;"
+                " border-radius: 4px; }"
+                "QToolButton:hover { background: rgb(243, 115, 41); }")
+        btn.installEventFilter(self)
         btn.clicked.connect(lambda: act.setChecked(not act.isChecked()))
         self._sidebar_handle = btn
         self._icon_actions.append((btn, "side_collapse"))
@@ -1669,8 +1677,17 @@ class MainWindow(QMainWindow):
         y = edge.y() + (self.viewport.height() - btn.height()) // 2
         btn.move(x, max(0, y))
         btn.raise_()
-        btn.setVisible(not self._act_clean_screen.isChecked()
-                       if hasattr(self, "_act_clean_screen") else True)
+        shown = (not self._act_clean_screen.isChecked()
+                 if hasattr(self, "_act_clean_screen") else True)
+        if self._handle_on_hover():
+            shown = shown and (getattr(self, "_handle_near", False) or btn.underMouse())
+        btn.setVisible(shown)
+
+    def _handle_on_hover(self) -> bool:
+        """With the top row's switch (views/top_bar.py) the chevron on the
+        line shows only when the mouse comes near it; in the classic
+        window it stays, as Marco made it."""
+        return getattr(self, "_top_row", None) is not None
 
     def _sidebar_visible(self) -> bool:
         return any(d.isVisible() for d in self._sidebar_docks())
@@ -1849,6 +1866,19 @@ class MainWindow(QMainWindow):
                 QEvent.Resize, QEvent.Move, QEvent.Show):
             self._place_clean_screen_exit()
             self._place_sidebar_handle()
+        # the sidebar chevron: shown while the mouse is near the line
+        if self._handle_on_hover() if hasattr(self, "_sidebar_handle") else False:
+            near = None
+            if obj is getattr(self, "viewport", None):
+                if event.type() == QEvent.MouseMove:
+                    near = self.viewport.width() - event.position().x() <= 32
+                elif event.type() == QEvent.Leave:
+                    near = False
+            elif obj is self._sidebar_handle and event.type() == QEvent.Leave:
+                near = False
+            if near is not None and near != getattr(self, "_handle_near", False):
+                self._handle_near = near
+                self._place_sidebar_handle()
         return super().eventFilter(obj, event)
 
     def _on_preferences(self) -> None:
@@ -6440,10 +6470,20 @@ class MainWindow(QMainWindow):
     def _on_scene_version_changed(self, _version: int) -> None:
         self._update_title()
 
+    def _compose_title(self, name: str, dirty: bool) -> str:
+        """The system's window title. With the compact top bar the document
+        and its state are already in the top row: the title puts the
+        document first, as GNOME and LibreOffice do (it still tells windows
+        apart in Alt+Tab), and the app last. Classic: «IngeTrazo — name»."""
+        marker = " *" if dirty else ""
+        if getattr(self, "_top_row", None) is not None:
+            return f"{name}{marker} — IngeTrazo"
+        return f"IngeTrazo — {name}{marker}"
+
     def _update_title(self) -> None:
         if self._workspace is not None:
-            marker = " *" if self._is_dirty() else ""
-            self.setWindowTitle(f"IngeTrazo — {self._workspace.title()}{marker}")
+            self.setWindowTitle(self._compose_title(self._workspace.title(),
+                                                    self._is_dirty()))
             return
         if self._current_path is not None:
             name = self._current_path.name
@@ -6451,8 +6491,7 @@ class MainWindow(QMainWindow):
             name = self._import_name
         else:
             name = tr("Untitled")
-        marker = " *" if self._is_dirty() else ""
-        self.setWindowTitle(f"IngeTrazo — {name}{marker}")
+        self.setWindowTitle(self._compose_title(name, self._is_dirty()))
         self._refresh_sheet_tabs()      # a new / opened document: its sheets
 
     # ---- Window lifecycle ---------------------------------------------------
