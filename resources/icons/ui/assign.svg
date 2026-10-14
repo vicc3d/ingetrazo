@@ -2,18 +2,18 @@
   <!-- assign · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
   <rect x="2.5" y="11" width="11" height="3" fill="none" stroke="#FF0000" stroke-width="1" />
   <g fill="#000000">
-    <circle cx="4" cy="2.5" r="0.5" />
-    <circle cx="6" cy="2.5" r="0.5" />
-    <circle cx="8" cy="2.5" r="0.5" />
-    <circle cx="10" cy="2.5" r="0.5" />
-    <circle cx="12" cy="2.5" r="0.5" />
-    <circle cx="12" cy="4.5" r="0.5" />
-    <circle cx="12" cy="6.5" r="0.5" />
-    <circle cx="10" cy="6.5" r="0.5" />
-    <circle cx="8" cy="6.5" r="0.5" />
-    <circle cx="6" cy="6.5" r="0.5" />
-    <circle cx="4" cy="6.5" r="0.5" />
-    <circle cx="4" cy="4.5" r="0.5" />
+    <circle cx="4.5" cy="2.5" r="0.5" />
+    <circle cx="6.5" cy="2.5" r="0.5" />
+    <circle cx="8.5" cy="2.5" r="0.5" />
+    <circle cx="10.5" cy="2.5" r="0.5" />
+    <circle cx="12.5" cy="2.5" r="0.5" />
+    <circle cx="12.5" cy="4.5" r="0.5" />
+    <circle cx="12.5" cy="6.5" r="0.5" />
+    <circle cx="10.5" cy="6.5" r="0.5" />
+    <circle cx="8.5" cy="6.5" r="0.5" />
+    <circle cx="6.5" cy="6.5" r="0.5" />
+    <circle cx="4.5" cy="6.5" r="0.5" />
+    <circle cx="4.5" cy="4.5" r="0.5" />
   </g>
   <path d="M 8 6.5 L 8 9.5 M 6.5 8.2 L 8 9.7 L 9.5 8.2" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

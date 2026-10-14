@@ -16,9 +16,9 @@
     <circle cx="2.5" cy="10.5" r="0.5" />
   </g>
   <g fill="#000000">
-    <circle cx="8" cy="7.5" r="0.5" />
-    <circle cx="8" cy="9.5" r="0.5" />
-    <circle cx="8" cy="11.5" r="0.5" />
-    <circle cx="8" cy="13.5" r="0.5" />
+    <circle cx="8.5" cy="7.5" r="0.5" />
+    <circle cx="8.5" cy="9.5" r="0.5" />
+    <circle cx="8.5" cy="11.5" r="0.5" />
+    <circle cx="8.5" cy="13.5" r="0.5" />
   </g>
 </svg>

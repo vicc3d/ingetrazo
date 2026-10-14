@@ -1,18 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
   <!-- move · IngeTrazo · limpiado de move.svg -->
   <g fill="#000000">
-    <circle cx="3.5" cy="12.5" r="0.75" />
-    <circle cx="6.167" cy="12.5" r="0.75" />
-    <circle cx="8.833" cy="12.5" r="0.75" />
-    <circle cx="11.5" cy="12.5" r="0.75" />
-    <circle cx="11.5" cy="15.167" r="0.75" />
-    <circle cx="11.5" cy="17.833" r="0.75" />
-    <circle cx="11.5" cy="20.5" r="0.75" />
-    <circle cx="8.833" cy="20.5" r="0.75" />
-    <circle cx="6.167" cy="20.5" r="0.75" />
-    <circle cx="3.5" cy="20.5" r="0.75" />
-    <circle cx="3.5" cy="17.833" r="0.75" />
-    <circle cx="3.5" cy="15.167" r="0.75" />
+    <circle cx="4" cy="12" r="1" />
+    <circle cx="8" cy="12" r="1" />
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="12" cy="16" r="1" />
+    <circle cx="12" cy="20" r="1" />
+    <circle cx="8" cy="20" r="1" />
+    <circle cx="4" cy="20" r="1" />
+    <circle cx="4" cy="16" r="1" />
   </g>
   <rect x="13.5" y="2.5" width="8" height="8" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
   <circle cx="7.5" cy="16.5" r="1.5" fill="#FF0000" />

@@ -2,30 +2,26 @@
   <!-- zoom_window · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
   <g fill="#000000">
     <circle cx="2.5" cy="2.5" r="0.5" />
-    <circle cx="4.333" cy="2.5" r="0.5" />
-    <circle cx="6.167" cy="2.5" r="0.5" />
-    <circle cx="8" cy="2.5" r="0.5" />
-    <circle cx="9.833" cy="2.5" r="0.5" />
-    <circle cx="11.667" cy="2.5" r="0.5" />
+    <circle cx="4.5" cy="2.5" r="0.5" />
+    <circle cx="6.5" cy="2.5" r="0.5" />
+    <circle cx="8.5" cy="2.5" r="0.5" />
+    <circle cx="11.5" cy="2.5" r="0.5" />
     <circle cx="13.5" cy="2.5" r="0.5" />
-    <circle cx="13.5" cy="4.333" r="0.5" />
-    <circle cx="13.5" cy="6.167" r="0.5" />
-    <circle cx="13.5" cy="8" r="0.5" />
-    <circle cx="13.5" cy="9.833" r="0.5" />
-    <circle cx="13.5" cy="11.667" r="0.5" />
+    <circle cx="13.5" cy="4.5" r="0.5" />
+    <circle cx="13.5" cy="6.5" r="0.5" />
+    <circle cx="13.5" cy="8.5" r="0.5" />
+    <circle cx="13.5" cy="11.5" r="0.5" />
     <circle cx="13.5" cy="13.5" r="0.5" />
-    <circle cx="11.667" cy="13.5" r="0.5" />
-    <circle cx="9.833" cy="13.5" r="0.5" />
-    <circle cx="8" cy="13.5" r="0.5" />
-    <circle cx="6.167" cy="13.5" r="0.5" />
-    <circle cx="4.333" cy="13.5" r="0.5" />
+    <circle cx="11.5" cy="13.5" r="0.5" />
+    <circle cx="9.5" cy="13.5" r="0.5" />
+    <circle cx="6.5" cy="13.5" r="0.5" />
+    <circle cx="4.5" cy="13.5" r="0.5" />
     <circle cx="2.5" cy="13.5" r="0.5" />
-    <circle cx="2.5" cy="11.667" r="0.5" />
-    <circle cx="2.5" cy="9.833" r="0.5" />
-    <circle cx="2.5" cy="8" r="0.5" />
-    <circle cx="2.5" cy="6.167" r="0.5" />
-    <circle cx="2.5" cy="4.333" r="0.5" />
+    <circle cx="2.5" cy="11.5" r="0.5" />
+    <circle cx="2.5" cy="9.5" r="0.5" />
+    <circle cx="2.5" cy="6.5" r="0.5" />
+    <circle cx="2.5" cy="4.5" r="0.5" />
   </g>
-  <circle cx="2.5" cy="2.5" r="1" fill="#FF0000" />
-  <circle cx="13.5" cy="13.5" r="1" fill="#FF0000" />
+  <circle cx="2" cy="2" r="1" fill="#FF0000" />
+  <circle cx="14" cy="14" r="1" fill="#FF0000" />
 </svg>

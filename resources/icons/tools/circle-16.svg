@@ -2,10 +2,9 @@
   <!-- circle · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
   <circle cx="8" cy="8" r="5.5" fill="none" stroke="#000000" stroke-width="1" />
   <g fill="#000000">
-    <circle cx="8" cy="8" r="0.5" />
-    <circle cx="9.833" cy="8" r="0.5" />
-    <circle cx="11.667" cy="8" r="0.5" />
-    <circle cx="13.5" cy="8" r="0.5" />
+    <circle cx="8.5" cy="8.5" r="0.5" />
+    <circle cx="11.5" cy="8.5" r="0.5" />
+    <circle cx="13.5" cy="8.5" r="0.5" />
   </g>
   <circle cx="8" cy="8" r="1" fill="#FF0000" />
 </svg>

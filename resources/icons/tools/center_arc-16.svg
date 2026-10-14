@@ -2,18 +2,18 @@
   <!-- center_arc · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
   <path d="M 3.5 4 A 9 9 0 0 1 12.5 13" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
   <g fill="#000000">
-    <circle cx="3.5" cy="13" r="0.5" />
-    <circle cx="3.5" cy="10.75" r="0.5" />
+    <circle cx="3.5" cy="12.5" r="0.5" />
+    <circle cx="3.5" cy="10.5" r="0.5" />
     <circle cx="3.5" cy="8.5" r="0.5" />
-    <circle cx="3.5" cy="6.25" r="0.5" />
-    <circle cx="3.5" cy="4" r="0.5" />
+    <circle cx="3.5" cy="6.5" r="0.5" />
+    <circle cx="3.5" cy="4.5" r="0.5" />
   </g>
   <g fill="#000000">
-    <circle cx="3.5" cy="13" r="0.5" />
-    <circle cx="5.75" cy="13" r="0.5" />
-    <circle cx="8" cy="13" r="0.5" />
-    <circle cx="10.25" cy="13" r="0.5" />
-    <circle cx="12.5" cy="13" r="0.5" />
+    <circle cx="3.5" cy="12.5" r="0.5" />
+    <circle cx="5.5" cy="12.5" r="0.5" />
+    <circle cx="8.5" cy="12.5" r="0.5" />
+    <circle cx="10.5" cy="12.5" r="0.5" />
+    <circle cx="12.5" cy="12.5" r="0.5" />
   </g>
-  <circle cx="3.5" cy="13" r="1" fill="#FF0000" />
+  <circle cx="4" cy="13" r="1" fill="#FF0000" />
 </svg>

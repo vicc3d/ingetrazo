@@ -3,17 +3,15 @@
   <rect x="-35.755" y="65.933" width="13.856" height="7.497" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-256) translate(0,192) rotate(-31.246234)" />
   <g fill="#000000">
     <circle cx="6.804" cy="11" r="0.75" />
-    <circle cx="9.574" cy="10.931" r="0.75" />
-    <circle cx="12.345" cy="10.861" r="0.75" />
-    <circle cx="15.115" cy="10.792" r="0.75" />
-    <circle cx="17.886" cy="10.723" r="0.75" />
+    <circle cx="10.267" cy="10.913" r="0.75" />
+    <circle cx="13.73" cy="10.827" r="0.75" />
+    <circle cx="17.193" cy="10.741" r="0.75" />
     <circle cx="20.656" cy="10.654" r="0.75" />
     <circle cx="20.749" cy="14.402" r="0.75" />
     <circle cx="20.843" cy="18.149" r="0.75" />
-    <circle cx="18.072" cy="18.218" r="0.75" />
-    <circle cx="15.302" cy="18.287" r="0.75" />
-    <circle cx="12.532" cy="18.356" r="0.75" />
-    <circle cx="9.761" cy="18.425" r="0.75" />
+    <circle cx="17.38" cy="18.235" r="0.75" />
+    <circle cx="13.917" cy="18.322" r="0.75" />
+    <circle cx="10.454" cy="18.408" r="0.75" />
     <circle cx="6.991" cy="18.494" r="0.75" />
     <circle cx="6.898" cy="14.747" r="0.75" />
   </g>

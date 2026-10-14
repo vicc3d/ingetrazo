@@ -15,11 +15,11 @@
     <circle cx="6" cy="4.167" r="0.5" />
   </g>
   <g fill="#FF0000">
-    <circle cx="8" cy="3" r="0.5" />
-    <circle cx="8" cy="5.1" r="0.5" />
-    <circle cx="8" cy="7.2" r="0.5" />
-    <circle cx="8" cy="9.3" r="0.5" />
-    <circle cx="8" cy="11.4" r="0.5" />
-    <circle cx="8" cy="13.5" r="0.5" />
+    <circle cx="8.5" cy="2.5" r="0.5" />
+    <circle cx="8.5" cy="5.5" r="0.5" />
+    <circle cx="8.5" cy="7.5" r="0.5" />
+    <circle cx="8.5" cy="9.5" r="0.5" />
+    <circle cx="8.5" cy="11.5" r="0.5" />
+    <circle cx="8.5" cy="13.5" r="0.5" />
   </g>
 </svg>
