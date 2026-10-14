@@ -482,7 +482,7 @@ class _Group(QFrame):
         self.folded = on
         self.stack.setVisible(not on)
         self._show_foot()
-        self.b_fold.setText("▸" if on else "▾")
+        _glyph(self.b_fold, "▸" if on else "▾")
         self.studio._stretch()
         if save:
             self.studio._save()
@@ -517,12 +517,31 @@ class _Group(QFrame):
         self.menu.addAction(tr("Reset the panels"), self.studio.reset)
 
 
+_GLYPH_ICONS = {"▾": "chevron_down", "▸": "chevron_right", "⋯": "more", "⧉": "pop_window"}
+
+
 def _button(text: str, tip: str) -> QToolButton:
     b = QToolButton(objectName="boton_grupo")
-    b.setText(text)
     b.setToolTip(tip)
     b.setAutoRaise(True)
+    _glyph(b, text)
     return b
+
+
+def _glyph(b: QToolButton, text: str) -> None:
+    """The group row's buttons as the interface icons (resources/icons/ui),
+    re-tinted with the theme; the character when there is no icon."""
+    from PySide6.QtCore import QSize
+    from views.icons import ui_icon
+    key = _GLYPH_ICONS.get(text)
+    icon = ui_icon(key) if key else None
+    if icon is not None and not icon.isNull():
+        b.setText("")
+        b.setIcon(icon)
+        b.setIconSize(QSize(16, 16))
+        b.setProperty("ui_icon", key)
+    else:
+        b.setText(text)
 
 
 def _page(widget: QWidget) -> QScrollArea:

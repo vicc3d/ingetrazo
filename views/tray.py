@@ -3316,10 +3316,9 @@ class _ScrollAnchor(QObject):
         return False
 
 
-#: The panels' action icons, shown at this size. PROVISIONAL 20 (Victor,
-#: 13-10): drawn on a 16 grid, today's glyphs fill little of it and read
-#: small beside the 24 px toolbars; back to 16 once redrawn to fill 2..14.
-PANEL_ICON = 20
+#: The panels' action icons, at their size: 16 (the pack of 14-10 fills the
+#: grid from 2 to 14; the first glyphs filled little of it and went at 20).
+PANEL_ICON = 16
 
 
 def _action(button, key: str, danger: bool = False):

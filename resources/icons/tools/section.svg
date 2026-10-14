@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- section · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
+  <polygon points="12,3.5 20,8.1 12,12.7 4,8.1" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" />
+    <polygon points="12,12.7 20,8.1 20,15.4 12,20" fill="#FF0000" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" />
+    <path d="M 4 8.1 L 4 15.4 L 12 20" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  
+</svg>

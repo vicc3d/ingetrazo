@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- add · IngeTrazo · interfaz 16 · dibujado por Victor (iconos-16.svg), nodos al medio píxel -->
-  <path d="M3.5,8.5L13.5,8.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M8.5,13.5L8.5,3.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- add · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
+  <line x1="8" y1="3" x2="8" y2="13" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+    <line x1="3" y1="8" x2="13" y2="8" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+    <circle cx="8" cy="8" r="1" fill="#FF0000" />
+  
 </svg>
