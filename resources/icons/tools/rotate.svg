@@ -1,6 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
   <!-- rotate · IngeTrazo · limpiado de rotate.svg -->
-  <rect x="-35.755" y="65.933" width="13.856" height="7.497" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-256) translate(0,192) rotate(-31.246234)"/>
-  <rect x="4.932" y="75.146" width="13.856" height="7.497" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.5, 2.25" transform="translate(0,-256) translate(0,192) rotate(-1.4287584)"/>
-  <circle cx="6" cy="18" r="1.5" fill="#FF0000"/>
+  <rect x="-35.755" y="65.933" width="13.856" height="7.497" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-256) translate(0,192) rotate(-31.246234)" />
+  <g fill="#000000">
+    <circle cx="6.804" cy="11" r="0.75" />
+    <circle cx="9.574" cy="10.931" r="0.75" />
+    <circle cx="12.345" cy="10.861" r="0.75" />
+    <circle cx="15.115" cy="10.792" r="0.75" />
+    <circle cx="17.886" cy="10.723" r="0.75" />
+    <circle cx="20.656" cy="10.654" r="0.75" />
+    <circle cx="20.749" cy="14.402" r="0.75" />
+    <circle cx="20.843" cy="18.149" r="0.75" />
+    <circle cx="18.072" cy="18.218" r="0.75" />
+    <circle cx="15.302" cy="18.287" r="0.75" />
+    <circle cx="12.532" cy="18.356" r="0.75" />
+    <circle cx="9.761" cy="18.425" r="0.75" />
+    <circle cx="6.991" cy="18.494" r="0.75" />
+    <circle cx="6.898" cy="14.747" r="0.75" />
+  </g>
+  <circle cx="6" cy="18" r="1.5" fill="#FF0000" />
 </svg>

@@ -1,7 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
   <!-- solid_intersect · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <rect x="4" y="4" width="10" height="10" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="1.5, 2.25" />
-    <rect x="10" y="10" width="10" height="10" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="1.5, 2.25" />
-    <rect x="10" y="10" width="4" height="4" fill="#FF0000" stroke="#000000" stroke-width="1.5" />
-  
+  <g fill="#000000">
+    <circle cx="4" cy="4" r="0.75" />
+    <circle cx="7.333" cy="4" r="0.75" />
+    <circle cx="10.667" cy="4" r="0.75" />
+    <circle cx="14" cy="4" r="0.75" />
+    <circle cx="14" cy="7.333" r="0.75" />
+    <circle cx="14" cy="10.667" r="0.75" />
+    <circle cx="14" cy="14" r="0.75" />
+    <circle cx="10.667" cy="14" r="0.75" />
+    <circle cx="7.333" cy="14" r="0.75" />
+    <circle cx="4" cy="14" r="0.75" />
+    <circle cx="4" cy="10.667" r="0.75" />
+    <circle cx="4" cy="7.333" r="0.75" />
+  </g>
+  <g fill="#000000">
+    <circle cx="10" cy="10" r="0.75" />
+    <circle cx="13.333" cy="10" r="0.75" />
+    <circle cx="16.667" cy="10" r="0.75" />
+    <circle cx="20" cy="10" r="0.75" />
+    <circle cx="20" cy="13.333" r="0.75" />
+    <circle cx="20" cy="16.667" r="0.75" />
+    <circle cx="20" cy="20" r="0.75" />
+    <circle cx="16.667" cy="20" r="0.75" />
+    <circle cx="13.333" cy="20" r="0.75" />
+    <circle cx="10" cy="20" r="0.75" />
+    <circle cx="10" cy="16.667" r="0.75" />
+    <circle cx="10" cy="13.333" r="0.75" />
+  </g>
+  <rect x="10" y="10" width="4" height="4" fill="#FF0000" stroke="#000000" stroke-width="1.5" />
 </svg>

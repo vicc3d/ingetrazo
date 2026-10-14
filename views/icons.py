@@ -2119,6 +2119,13 @@ def svg_hotspot(path) -> tuple:
             xs, ys = nums[0::2], nums[1::2]
             if xs and ys:
                 return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    # a dotted accent line (its dots grouped under one red fill): the middle
+    m = re.search(r'<g\b[^>]*fill="#FF0000"[^>]*>(.*?)</g>', text, flags=re.I | re.S)
+    if m:
+        xs = [float(v) for v in re.findall(r'cx="([-\d.]+)"', m.group(1))]
+        ys = [float(v) for v in re.findall(r'cy="([-\d.]+)"', m.group(1))]
+        if xs and ys:
+            return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     return 12.0, 12.0
 
 

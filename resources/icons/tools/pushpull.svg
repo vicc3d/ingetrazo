@@ -1,9 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
   <!-- pushpull · IngeTrazo · limpiado de pushpull.svg -->
-  <path d="M3.34,17L3.34,9" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.5, 2.25"/>
-  <path d="M8.536,20L8.536,10" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.5, 2.25"/>
-  <path d="M20.66,17L20.66,9" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.5, 2.25"/>
-  <path d="M15.464,20L15.464,10" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.5, 2.25"/>
-  <path d="M12,4L20.66,9L15.464,12L12,9.771L8.536,12L3.34,9Z" fill="#FF0000" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M3.34,17L8.536,20L12,18L15.464,20L20.66,17" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.5, 2.25"/>
+  <g fill="#000000">
+    <circle cx="3.34" cy="17" r="0.75" />
+    <circle cx="3.34" cy="14.333" r="0.75" />
+    <circle cx="3.34" cy="11.667" r="0.75" />
+    <circle cx="3.34" cy="9" r="0.75" />
+  </g>
+  <g fill="#000000">
+    <circle cx="8.536" cy="20" r="0.75" />
+    <circle cx="8.536" cy="16.667" r="0.75" />
+    <circle cx="8.536" cy="13.333" r="0.75" />
+    <circle cx="8.536" cy="10" r="0.75" />
+  </g>
+  <g fill="#000000">
+    <circle cx="20.66" cy="17" r="0.75" />
+    <circle cx="20.66" cy="14.333" r="0.75" />
+    <circle cx="20.66" cy="11.667" r="0.75" />
+    <circle cx="20.66" cy="9" r="0.75" />
+  </g>
+  <g fill="#000000">
+    <circle cx="15.464" cy="20" r="0.75" />
+    <circle cx="15.464" cy="16.667" r="0.75" />
+    <circle cx="15.464" cy="13.333" r="0.75" />
+    <circle cx="15.464" cy="10" r="0.75" />
+  </g>
+  <path d="M12,4L20.66,9L15.464,12L12,9.771L8.536,12L3.34,9Z" fill="#FF0000" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  <g fill="#000000">
+    <circle cx="3.34" cy="17" r="0.75" />
+    <circle cx="5.938" cy="18.5" r="0.75" />
+    <circle cx="8.536" cy="20" r="0.75" />
+    <circle cx="12" cy="18" r="0.75" />
+    <circle cx="15.464" cy="20" r="0.75" />
+    <circle cx="18.062" cy="18.5" r="0.75" />
+    <circle cx="20.66" cy="17" r="0.75" />
+  </g>
 </svg>

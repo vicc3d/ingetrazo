@@ -1,7 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
   <!-- view_bottom · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
   <polygon points="12,11.4 19.5,15.7 12,20 4.5,15.7" fill="#FF0000" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" />
-    <path d="M 4.5 15.7 L 4.5 8.3 L 12 4 L 19.5 8.3 L 19.5 15.7" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.5, 2.25" />
-    <line x1="12" y1="4" x2="12" y2="11.4" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1.5, 2.25" />
-  
+  <g fill="#000000">
+    <circle cx="4.5" cy="15.7" r="0.75" />
+    <circle cx="4.5" cy="12" r="0.75" />
+    <circle cx="4.5" cy="8.3" r="0.75" />
+    <circle cx="7" cy="6.867" r="0.75" />
+    <circle cx="9.5" cy="5.433" r="0.75" />
+    <circle cx="12" cy="4" r="0.75" />
+    <circle cx="14.5" cy="5.433" r="0.75" />
+    <circle cx="17" cy="6.867" r="0.75" />
+    <circle cx="19.5" cy="8.3" r="0.75" />
+    <circle cx="19.5" cy="12" r="0.75" />
+    <circle cx="19.5" cy="15.7" r="0.75" />
+  </g>
+  <g fill="#000000">
+    <circle cx="12" cy="4" r="0.75" />
+    <circle cx="12" cy="7.7" r="0.75" />
+    <circle cx="12" cy="11.4" r="0.75" />
+  </g>
 </svg>
