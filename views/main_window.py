@@ -2081,8 +2081,10 @@ class MainWindow(QMainWindow):
             # in a tab group nobody sees
             others = [d for d in reversed(self._sidebar_docks())
                       if d is not dock and d.objectName() != dock.objectName()]
-            anchor = next((d for d in others if not d.isHidden()),
-                          others[0] if others else None)
+            tray = getattr(self, "tray", None)
+            anchor = (tray if tray is not None and tray in others and not tray.isHidden()
+                      else next((d for d in others if not d.isHidden()),
+                                others[0] if others else None))
             if anchor is not None:
                 self.tabifyDockWidget(anchor, dock)
         self._extension_docks.append(dock)

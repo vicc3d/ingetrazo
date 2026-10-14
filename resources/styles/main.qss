@@ -152,3 +152,7 @@ QPushButton[rol="icono_peligro"]:hover { border-color: $peligro; background: $ho
 /* an extension's panel (views/studio.py DockHead): the groups' header row */
 QWidget#cabecera_dock { background: $superficie; border: 1px solid $linea; border-bottom: 1px solid $borde;
     border-top-left-radius: ${r_panel}px; border-top-right-radius: ${r_panel}px; margin: 0 6px 0 4px; }
+/* a panel's actions pinned at the foot of its group (views/studio.py) */
+QStackedWidget#pie_grupo { background: $superficie; border-top: 1px solid $borde;
+    border-bottom-left-radius: ${r_panel}px; border-bottom-right-radius: ${r_panel}px; }
+QWidget#acciones_panel { background: transparent; }

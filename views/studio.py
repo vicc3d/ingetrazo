@@ -63,7 +63,12 @@ class Studio(QWidget):
         self.setObjectName("estudio")
         self._titles = {k: t for k, t, _w in panels}
         self._pages = {}
+        self._feet = {}                 # key → the panel's pinned actions row
         for k, _t, w in panels:
+            foot = getattr(w, "actions", None)
+            if isinstance(foot, QWidget):
+                foot.setParent(None)              # out of the scrolled panel
+                self._feet[k] = foot
             self._pages[k] = _page(w)
         self._factory = [list(g) for g in factory]
         self._natural = set(natural)
@@ -147,6 +152,9 @@ class Studio(QWidget):
                 self._pages[k].widget().removeEventFilter(g)
                 g.stack.removeWidget(self._pages[k])
                 self._pages[k].setParent(self)
+                if k in self._feet:
+                    g.feet.removeWidget(self._feet[k])
+                    self._feet[k].setParent(self)
             self._col.removeWidget(g)
             g.hide()                 # gone now, not at the next event turn
             g.deleteLater()
@@ -164,6 +172,9 @@ class Studio(QWidget):
             if k not in placed:
                 page.setParent(self)
                 page.hide()
+                if k in self._feet:
+                    self._feet[k].setParent(self)
+                    self._feet[k].hide()
         # takes the room when every group is folded: the rows gather on top
         self._filler = QWidget()
         self._col.addWidget(self._filler)
@@ -211,6 +222,8 @@ class Studio(QWidget):
 
     def resizeEvent(self, ev) -> None:
         super().resizeEvent(ev)
+        for g in self.groups:               # the feet, at the width they have
+            g._show_foot()
         self._stretch()
 
     def move(self, key: str, target) -> None:
@@ -326,17 +339,49 @@ class _Group(QFrame):
         col.addWidget(self.head)
         self.stack = QStackedWidget()
         col.addWidget(self.stack, 1)
+        # the panel's actions, pinned at the foot: always in sight
+        self.feet = QStackedWidget(objectName="pie_grupo")
+        self.feet.setAttribute(Qt.WA_StyledBackground, True)
+        col.addWidget(self.feet)
+        self._blank = QWidget()
+        self.feet.addWidget(self._blank)
         for k in self.keys:
             self.tabs.addTab(studio._titles[k])
             self.stack.addWidget(studio._pages[k])
             studio._pages[k].widget().installEventFilter(self)
+            if k in studio._feet:
+                self.feet.addWidget(studio._feet[k])
+                studio._feet[k].show()
         self.tabs.currentChanged.connect(self._shown)
+        self._show_foot()
         self.tabs.tabMoved.connect(self._moved)
 
     def _shown(self, i: int) -> None:
         if 0 <= i < len(self.keys):
             self.stack.setCurrentWidget(self.studio._pages[self.keys[i]])
+            self._show_foot()
             self.cap()                       # another tab, another height
+
+    def _show_foot(self) -> None:
+        key = self.current()
+        foot = self.studio._feet.get(key)
+        self.feet.setCurrentWidget(foot if foot is not None else self._blank)
+        self.feet.setVisible(foot is not None and not self.folded)
+        if foot is not None:
+            # the height the row takes at the width it has (a wrapping row
+            # asked on its own says one button per line)
+            lay = foot.layout()
+            w = max(120, self.width() - 2)
+            h = (lay.heightForWidth(w) if lay is not None and lay.hasHeightForWidth()
+                 else foot.sizeHint().height())
+            self.feet.setFixedHeight(h + 8)
+        if hasattr(self, "_blank"):
+            self.cap()                       # the group's most, with its foot
+
+    def resizeEvent(self, ev) -> None:
+        super().resizeEvent(ev)
+        if ev.size().width() != ev.oldSize().width():
+            self._show_foot()
 
     def _moved(self, a: int, b: int) -> None:
         self.keys.insert(b, self.keys.pop(a))
@@ -346,9 +391,11 @@ class _Group(QFrame):
         """The most this group can use: its row and its panel in full."""
         if self.is_floating:                  # a window: the user sizes it
             self.setMaximumHeight(16777215)
+            self.setMinimumHeight(0)
             return
         if self.folded:
             self.setMaximumHeight(self.head.sizeHint().height() + 2)
+            self.setMinimumHeight(0)
             return
         page = self.stack.currentWidget()
         inner = page.widget() if page is not None else None
@@ -362,7 +409,14 @@ class _Group(QFrame):
             need = (inner.heightForWidth(width) if inner.hasHeightForWidth() else -1)
             if need < 0:
                 need = inner.sizeHint().height()
-        self.setMaximumHeight(self.head.sizeHint().height() + need + 4)
+        foot = self.feet.height() if self.feet.isVisibleTo(self) else 0
+        most = self.head.sizeHint().height() + need + foot + 4
+        self.setMaximumHeight(most)
+        # a short panel that only says something (Entity info) keeps all of
+        # it: a group with many tabs asks for its tallest one and the
+        # layout took the room from the smallest
+        natural = set(self.keys) <= self.studio._natural
+        self.setMinimumHeight(most if natural else 0)
 
     def eventFilter(self, obj, ev) -> bool:
         # a panel that grows or shrinks (a selection fills Entity info)
@@ -427,6 +481,7 @@ class _Group(QFrame):
             return
         self.folded = on
         self.stack.setVisible(not on)
+        self._show_foot()
         self.b_fold.setText("▸" if on else "▾")
         self.studio._stretch()
         if save:

@@ -657,7 +657,8 @@ def test_studio_groups_take_only_what_they_hold(window):
     QApplication.processEvents()
     layers = st.group_of("layers")
     page = layers.stack.currentWidget().widget()
-    assert layers.height() <= layers.head.sizeHint().height() + page.sizeHint().height() + 4
+    foot = layers.feet.height() if layers.feet.isVisible() else 0      # its pinned actions
+    assert layers.height() <= layers.head.sizeHint().height() + page.sizeHint().height() + foot + 4
 
 
 

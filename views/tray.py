@@ -1836,7 +1836,10 @@ class MaterialsPanel(QWidget):
         btns.addWidget(_action(add_tex, "add-texture"))
         btns.addWidget(_danger_gap())
         btns.addWidget(_action(_danger(purge), "purge", danger=True))
-        root.addLayout(btns)
+        # pinned under the group in the studio: adding or purging must not
+        # wait for the end of a long library (Victor, 13-10)
+        self.actions = _actions_row(btns)
+        root.addWidget(self.actions)
         root.addStretch(1)
 
         self._refresh_preview()
@@ -3343,6 +3346,17 @@ def _heading(text: str) -> QLabel:
     return lbl
 
 
+def _actions_row(layout) -> QWidget:
+    """A panel's row of list actions as a widget of its own: the studio
+    (views/studio.py) pins it at the foot of the panel's group, outside the
+    scroll; the classic tray leaves it where the panel put it."""
+    row = QWidget()
+    row.setObjectName("acciones_panel")
+    layout.setContentsMargins(4, 4, 4, 4)
+    row.setLayout(layout)
+    return row
+
+
 def _danger(button):
     """A button that deletes for good (Purge): the danger colour, set apart
     from the ones that add or edit (the contest proposal: one weight per
@@ -3457,7 +3471,8 @@ class LayersPanel(QWidget):
         row.addWidget(_action(assign_btn, "assign"))
         row.addWidget(_danger_gap())
         row.addWidget(_action(_danger(purge_btn), "purge", danger=True))
-        lay.addLayout(row)
+        self.actions = _actions_row(row)        # pinned under the group (studio)
+        lay.addWidget(self.actions)
         self.refresh()
 
     # ---- Model → view --------------------------------------------------------
@@ -3662,7 +3677,8 @@ class ScenesPanel(QWidget):
         row.addWidget(_action(add_btn, "add"))
         row.addWidget(_action(del_btn, "remove"))
         row.addWidget(_action(upd_btn, "update"))
-        lay.addLayout(row)
+        self.actions = _actions_row(row)        # pinned under the group (studio)
+        lay.addWidget(self.actions)
         self.refresh()
 
     def _scene(self):
