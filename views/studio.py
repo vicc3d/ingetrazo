@@ -350,8 +350,9 @@ class _Group(QFrame):
             self.stack.addWidget(studio._pages[k])
             studio._pages[k].widget().installEventFilter(self)
             if k in studio._feet:
+                # the stack shows only the current one: an explicit show()
+                # here left every panel's row painted on top of each other
                 self.feet.addWidget(studio._feet[k])
-                studio._feet[k].show()
         self.tabs.currentChanged.connect(self._shown)
         self._show_foot()
         self.tabs.tabMoved.connect(self._moved)

@@ -138,3 +138,20 @@ def test_moving_a_panel_keeps_other_groups_out(window):
 def QLabelLike():
     from PySide6.QtWidgets import QLabel
     return QLabel("x")
+
+
+def test_only_the_shown_panel_has_its_actions_in_sight(window):
+    """Each tab's pinned row in the group's foot, one at a time: Layers'
+    Assign and Scenes' Update sat painted on top of each other (Victor,
+    14-10)."""
+    st = window.tray.studio
+    g = st.group_of("layers")
+    for key in g.keys:
+        st.show_panel(key)
+        _app.processEvents()
+        seen = [k for k in g.keys if k in st._feet and st._feet[k].isVisible()]
+        assert seen == ([key] if key in st._feet else [])
+    st._build(st._factory)                          # a rebuilt studio too
+    _app.processEvents()
+    g = st.group_of("layers")
+    assert sum(st._feet[k].isVisible() for k in g.keys if k in st._feet) <= 1
