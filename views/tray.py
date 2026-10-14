@@ -3316,6 +3316,12 @@ class _ScrollAnchor(QObject):
         return False
 
 
+#: The panels' action icons, shown at this size. PROVISIONAL 20 (Victor,
+#: 13-10): drawn on a 16 grid, today's glyphs fill little of it and read
+#: small beside the 24 px toolbars; back to 16 once redrawn to fill 2..14.
+PANEL_ICON = 20
+
+
 def _action(button, key: str, danger: bool = False):
     """A list action as an icon (resources/icons/ui/<key>.svg): its name
     goes to the tooltip, ahead of what was already said there. The rule of
@@ -3331,6 +3337,8 @@ def _action(button, key: str, danger: bool = False):
     button.setAccessibleName(name)
     button.setText("")
     button.setIcon(icon)
+    from PySide6.QtCore import QSize
+    button.setIconSize(QSize(PANEL_ICON, PANEL_ICON))
     button.setProperty("ui_icon", key)      # re-tinted on a theme change
     button.setProperty("ui_danger", danger)
     button.setProperty("rol", "icono_peligro" if danger else "icono")
