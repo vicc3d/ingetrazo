@@ -647,6 +647,11 @@ def _parse_number(tok: str):
 _MAX_TYPED = 1e9
 
 
+#: What a sum adds to a typed value on the command line («-» and «/» also
+#: keep their usual meaning: a sign, a fraction).
+_SUM_CHARS = "+-*/()"
+
+
 def _is_chord(modifiers) -> bool:
     """Ctrl or Alt held — a shortcut, not typing. Both together is AltGr on
     Windows, which types characters, so that one still types."""
@@ -7053,12 +7058,24 @@ class Viewport(QOpenGLWidget):
             painter.setPen(QPen(color))
             painter.drawText(QPointF(px + 10, py + 16), text)
 
+    def _typing_sums(self) -> bool:
+        """The command line is where the Measurements box is: typed values
+        may be sums (views/command_line.py works them out on Enter)."""
+        try:
+            win = self.window()
+        except RuntimeError:            # a bare viewport (tests): no window
+            return False
+        return getattr(win, "_measure_place", "") == "command"
+
     def _shows_length_label(self) -> bool:
         """The measurement drawn on the model, unless the Measurements box
         sits next to the cursor (views/cursor_box.py): it shows the same
         value there, named, and both at once read twice (Victor, 15-10).
         The classic box in the status bar and the command line keep it."""
-        box = getattr(self.window(), "_cursor_box", None)
+        try:
+            box = getattr(self.window(), "_cursor_box", None)
+        except RuntimeError:            # a bare viewport (tests): no window
+            return True
         return not (box is not None and getattr(box, "enabled", False))
 
     def _draw_length_label(self, painter: QPainter) -> None:
@@ -11558,7 +11575,8 @@ class Viewport(QOpenGLWidget):
             t = ev.text().lower()
             if t and (t.isdigit() or t in (".", ",", ";", " ", "-", ":",
                                            "\"", "'", "/", "m", "c", "r",
-                                           "i", "n", "f", "t", "x", "*")):
+                                           "i", "n", "f", "t", "x", "*")
+                      or (t in _SUM_CHARS and self._typing_sums())):
                 ev.accept()
                 return True
         return super().event(ev)
@@ -12091,6 +12109,19 @@ class Viewport(QOpenGLWidget):
                     self._value_buffer,
                     comma_lists=getattr(self.active_tool, "vcb_comma_lists",
                                         False))
+            if value is None and self._typing_sums():
+                # 3m+25cm: worked out by the command line, then read as if
+                # the result had been typed (each «;» field on its own)
+                from views.command_line import resolve
+                lists = getattr(self.active_tool, "vcb_comma_lists", False)
+                worked = resolve(self._value_buffer, lists)
+                if worked is not None:
+                    if callable(unitless) and unitless():
+                        from core.units import unitless_numbers
+                        with unitless_numbers():
+                            value = self._parse_value_buffer(worked[0], comma_lists=lists)
+                    else:
+                        value = self._parse_value_buffer(worked[0], comma_lists=lists)
             try:                        # a bare test viewport has no signals
                 self.valueEntered.emit(self._value_buffer, value is not None)
             except RuntimeError:
@@ -12159,6 +12190,13 @@ class Viewport(QOpenGLWidget):
             # shortcut never fired and each try added a «1» — a 35-digit
             # number, inf in the geometry's floats, then NaN (#185).
             return False
+        # Sums on the command line (views/command_line.py): 3m+25cm,
+        # (4-0,15)/2. Only there, so the box keeps IngeTrazo's own grammar;
+        # an opening bracket may start the value, the rest follow a token.
+        if (text and text in _SUM_CHARS and self._typing_sums()
+                and (text == "(" or self._value_buffer)):
+            self._set_value_buffer(self._value_buffer + text)
+            return True
         arrays = getattr(self.active_tool, "accepts_array", False)
         if arrays and text == "*":
             # "*3" / "3*": the array multiplier ("x" works too).

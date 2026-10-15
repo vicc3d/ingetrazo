@@ -748,3 +748,38 @@ def test_the_value_reads_once_box_or_label(window):
     assert vp._shows_length_label()
     window._set_measure_place("cursor")
     assert not vp._shows_length_label()
+
+
+def _type(vp, text, enter=True):
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QKeyEvent
+    from PySide6.QtCore import QEvent
+    for ch in text:
+        mods = Qt.ShiftModifier if ch in "+*()" else Qt.NoModifier
+        key = {"+": Qt.Key_Plus, "*": Qt.Key_Asterisk, "(": Qt.Key_ParenLeft,
+               ")": Qt.Key_ParenRight, "-": Qt.Key_Minus, "/": Qt.Key_Slash,
+               ";": Qt.Key_Semicolon, ",": Qt.Key_Comma, ".": Qt.Key_Period}.get(
+            ch, getattr(Qt, f"Key_{ch.upper()}", 0))
+        QApplication.sendEvent(vp, QKeyEvent(QEvent.KeyPress, key, mods, ch))
+    if enter:
+        QApplication.sendEvent(vp, QKeyEvent(QEvent.KeyPress, Qt.Key_Return, Qt.NoModifier, "\r"))
+
+
+def test_sums_typed_over_the_model_reach_the_command_line(window):
+    """3m+25cm typed with the model focused (Victor, 15-10: the + did not
+    go in): on the command line the sum is typed and worked out on Enter;
+    the box keeps IngeTrazo's own grammar."""
+    vp = window.viewport
+    got = []
+    vp.valueEntered.connect(lambda text, ok: got.append((text, ok)))
+    window._set_measure_place("command")
+    window._tool_actions["move"].trigger()
+    _type(vp, "3m+25cm", enter=False)
+    assert vp._value_buffer == "3m+25cm"
+    _type(vp, "", enter=True)
+    assert got[-1] == ("3m+25cm", True)
+    _type(vp, "(4-0,15)/2")
+    assert got[-1] == ("(4-0,15)/2", True)
+    window._set_measure_place("cursor")          # the box: no sums, as before
+    _type(vp, "2+1", enter=False)
+    assert "+" not in vp._value_buffer
