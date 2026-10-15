@@ -32,7 +32,7 @@ import json
 from PySide6 import QtCore
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QMenu, QScrollArea,
-                               QStackedWidget, QTabBar, QToolButton,
+                               QSizeGrip, QStackedWidget, QTabBar, QToolButton,
                                QVBoxLayout, QWidget)
 
 from core.i18n import tr
@@ -308,6 +308,11 @@ class _Group(QFrame):
         col.setSpacing(0)
         self.head = QWidget(objectName="cabecera_grupo")
         self.head.setAttribute(Qt.WA_StyledBackground, True)
+        # out as a window it has no system title bar: the head moves it
+        # and this grip, bottom right, sizes it
+        self.head.installEventFilter(self)
+        self._grip = QSizeGrip(self)
+        self._grip.hide()
         # the tool options bar's height (35 = 1 line + 34): both rows end on
         # the same pixel, the side and the model read as one band
         self.head.setFixedHeight(HEAD_HEIGHT)
@@ -379,11 +384,6 @@ class _Group(QFrame):
         if hasattr(self, "_blank"):
             self.cap()                       # the group's most, with its foot
 
-    def resizeEvent(self, ev) -> None:
-        super().resizeEvent(ev)
-        if ev.size().width() != ev.oldSize().width():
-            self._show_foot()
-
     def _moved(self, a: int, b: int) -> None:
         self.keys.insert(b, self.keys.pop(a))
         self.studio._save()
@@ -420,6 +420,14 @@ class _Group(QFrame):
         self.setMinimumHeight(most if natural else 0)
 
     def eventFilter(self, obj, ev) -> bool:
+        # out as a window: dragging the head's empty part moves it (the
+        # system does it, so it works on Wayland too)
+        if (obj is self.head and self.is_floating
+                and ev.type() == QEvent.MouseButtonPress
+                and ev.button() == Qt.LeftButton):
+            handle = self.windowHandle()
+            if handle is not None and handle.startSystemMove():
+                return True
         # a panel that grows or shrinks (a selection fills Entity info)
         if ev.type() == QEvent.LayoutRequest:
             self.cap()
@@ -435,7 +443,10 @@ class _Group(QFrame):
                 self.fold(False, save=False)
             st._take_out(self)
             self.is_floating = True
-            self.setParent(st.window(), Qt.Tool)     # above IngeTrazo, its own frame
+            # above IngeTrazo, without the system's title bar: the head
+            # already names it and ⧉ brings it back (Victor, 15-10)
+            self.setParent(st.window(), Qt.Tool | Qt.FramelessWindowHint)
+            self._grip.show()
             self.setWindowTitle(" · ".join(st._titles[k] for k in self.keys))
             self.cap()
             if geometry is None or not self.restoreGeometry(geometry):
@@ -447,6 +458,7 @@ class _Group(QFrame):
         else:
             self.is_floating = False
             self.hide()
+            self._grip.hide()
             self.setParent(st)
             st._bring_in(self)
             self.show()
@@ -473,7 +485,14 @@ class _Group(QFrame):
             self.studio._save()
 
     def resizeEvent(self, ev) -> None:
+        # one handler: a second definition used to replace the first, so the
+        # pinned foot never re-measured itself at a new width
         super().resizeEvent(ev)
+        if ev.size().width() != ev.oldSize().width():
+            self._show_foot()
+        g = self._grip
+        g.move(self.width() - g.sizeHint().width(), self.height() - g.sizeHint().height())
+        g.raise_()
         if self.is_floating and self.isVisible():
             self.studio._save()
 
