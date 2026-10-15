@@ -202,9 +202,11 @@ class RadialMenu(QWidget):
             path.arcTo(inner, start + span, -span)
             path.closeSubpath()
             on = i == hot and item is not None and item.enabled
-            if item is None:                 # an empty sector keeps the ring whole
-                p.setPen(QPen(c["borde"], 1))
-                p.setBrush(Qt.NoBrush)
+            if item is None:                 # an empty sector keeps the ring whole:
+                p.setPen(QPen(c["borde"], 1))  # the ring's own surface, faded, so it
+                off = QColor(c["superficie"])  # reads as "off" (unfilled, the model
+                off.setAlpha(150)              # showed through as a white hole)
+                p.setBrush(off)
                 p.drawPath(path)
                 continue
             p.setPen(QPen(c["acento"] if on else c["borde"], 1))
