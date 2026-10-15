@@ -155,3 +155,29 @@ def test_only_the_shown_panel_has_its_actions_in_sight(window):
     _app.processEvents()
     g = st.group_of("layers")
     assert sum(st._feet[k].isVisible() for k in g.keys if k in st._feet) <= 1
+
+
+def test_a_floating_group_moves_from_its_head(window, monkeypatch):
+    """Out as a window it has no system title bar (Victor, 15-10): a press on
+    the head's empty part, the tab bar's included, starts the system move;
+    a press on a tab stays a tab's."""
+    from PySide6.QtCore import QPointF, Qt, QEvent
+    from PySide6.QtGui import QMouseEvent
+    st = window.tray.studio
+    g = st.group_of("materials")
+    g.set_floating(True, save=False)
+    _app.processEvents()
+    assert g.windowFlags() & Qt.FramelessWindowHint
+    moves = []
+    monkeypatch.setattr(g, "_start_move", lambda: moves.append(1) or True)
+
+    def press(widget, x, y):
+        ev = QMouseEvent(QEvent.MouseButtonPress, QPointF(x, y), QPointF(x, y),
+                         Qt.LeftButton, Qt.LeftButton, Qt.NoModifier)
+        return g.eventFilter(widget, ev)
+
+    tab = g.tabs.tabRect(0)
+    assert not press(g.tabs, tab.center().x(), tab.center().y())   # a tab
+    assert press(g.tabs, g.tabs.width() - 4, tab.center().y())      # empty part
+    assert moves == [1]
+    g.set_floating(False, save=False)

@@ -326,6 +326,7 @@ class _Group(QFrame):
         self.tabs.setElideMode(Qt.ElideRight)
         self.tabs.setUsesScrollButtons(True)
         h.addWidget(self.tabs, 1)
+        self.tabs.installEventFilter(self)      # its empty part moves a window too
         self.b_fold = _button("▾", tr("Fold / unfold (double click on the row)"))
         self.b_fold.clicked.connect(lambda: self.fold(not self.folded))
         self.b_float = _button("⧉", tr("Out as a window / dock back"))
@@ -419,14 +420,20 @@ class _Group(QFrame):
         natural = set(self.keys) <= self.studio._natural
         self.setMinimumHeight(most if natural else 0)
 
+    def _start_move(self) -> bool:
+        handle = self.windowHandle()
+        return handle is not None and handle.startSystemMove()
+
     def eventFilter(self, obj, ev) -> bool:
         # out as a window: dragging the head's empty part moves it (the
         # system does it, so it works on Wayland too)
-        if (obj is self.head and self.is_floating
-                and ev.type() == QEvent.MouseButtonPress
-                and ev.button() == Qt.LeftButton):
-            handle = self.windowHandle()
-            if handle is not None and handle.startSystemMove():
+        # (the tab bar stretches to the buttons: its part with no tab counts)
+        if (self.is_floating and ev.type() == QEvent.MouseButtonPress
+                and ev.button() == Qt.LeftButton
+                and (obj is self.head
+                     or (obj is self.tabs
+                         and self.tabs.tabAt(ev.position().toPoint()) < 0))):
+            if self._start_move():
                 return True
         # a panel that grows or shrinks (a selection fills Entity info)
         if ev.type() == QEvent.LayoutRequest:
