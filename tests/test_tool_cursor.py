@@ -74,7 +74,7 @@ def test_every_tool_cursor_is_a_drawn_icon():
     """No tool falls back to the old code-drawn pencil: every icon a tool
     can show (Rectangle «From the centre» switches to rectangle_center,
     Victor, 15-10) has its SVG. A tool with its own Qt cursor (Position
-    Texture: the hand) needs none."""
+    Texture: the hand) needs none. The Walk family too, since 15-10."""
     from views import icons
     from views.main_window import MainWindow
     win = MainWindow()
@@ -90,10 +90,7 @@ def test_every_tool_cursor_is_a_drawn_icon():
         rect._set_from_center(win.viewport, True)
         keys.add(rect.icon)
         rect._set_from_center(win.viewport, False)
-        # the Walk family: drawn in the pack but not installed until Victor
-        # redraws them (10-inventario-iconos.md, «por ajustar»)
-        pending = {"walk", "first_person", "look_around", "position_camera"}
-        missing = sorted(k for k in keys - pending if icons._svg_icon(k) is None)
+        missing = sorted(k for k in keys if icons._svg_icon(k) is None)
         assert not missing, missing
         assert "rectangle_center" in keys
         sx, sy = icons.svg_hotspot(icons._svg_dir() / "rectangle_center.svg")

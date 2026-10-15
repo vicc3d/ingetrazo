@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- look_around · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
+  <circle cx="8" cy="8" r="1" fill="#FF0000" />
+  <path d="M 8 8 L 4 3 M 8 8 L 12 3" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+  <g fill="#FF0000">
+    <circle cx="4.5" cy="3.5" r="0.5" />
+    <circle cx="6.11" cy="2.442" r="0.5" />
+    <circle cx="8" cy="2.071" r="0.5" />
+    <circle cx="9.89" cy="2.442" r="0.5" />
+    <circle cx="11.5" cy="3.5" r="0.5" />
+  </g>
+  <path d="M 13 9 A 5 5 0 0 1 9 13" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+  <path d="M 11 13 L 9 13 L 9 11" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
