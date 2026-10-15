@@ -7053,9 +7053,17 @@ class Viewport(QOpenGLWidget):
             painter.setPen(QPen(color))
             painter.drawText(QPointF(px + 10, py + 16), text)
 
+    def _shows_length_label(self) -> bool:
+        """The measurement drawn on the model, unless the Measurements box
+        sits next to the cursor (views/cursor_box.py): it shows the same
+        value there, named, and both at once read twice (Victor, 15-10).
+        The classic box in the status bar and the command line keep it."""
+        box = getattr(self.window(), "_cursor_box", None)
+        return not (box is not None and getattr(box, "enabled", False))
+
     def _draw_length_label(self, painter: QPainter) -> None:
         tool = self.active_tool
-        if tool is None:
+        if tool is None or not self._shows_length_label():
             return
 
         # Tool-provided label takes priority (e.g. PushPullTool's signed

@@ -733,3 +733,18 @@ def test_the_chevron_shows_only_near_the_line(window):
     window._handle_near = True
     window._place_sidebar_handle()
     assert h.isVisible()
+
+
+def test_the_value_reads_once_box_or_label(window):
+    """Next to the cursor, the box shows the measurement, so the label IngeTrazo
+    draws on the model steps aside (it read twice, Victor 15-10). The status
+    bar and the command line keep the label on the model, as always."""
+    vp = window.viewport
+    window._set_measure_place("cursor")
+    assert not vp._shows_length_label()
+    window._set_measure_place("status")
+    assert vp._shows_length_label()
+    window._set_measure_place("command")
+    assert vp._shows_length_label()
+    window._set_measure_place("cursor")
+    assert not vp._shows_length_label()
