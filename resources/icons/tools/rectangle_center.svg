@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- rectangle_center · IngeTrazo · provisional de Claude (15-10) sobre el rectangle de Victor: el primer clic en el centro (punto rojo, donde cae el cursor) y el segundo en una esquina -->
+  <circle cx="12" cy="12" r="1.5" fill="#FF0000"/>
+  <path d="M4.5,16.5L4.5,7.5L16.219,7.5" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19.5,10.781L19.5,16.5L4.5,16.5" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="19.5" cy="7.5" r="1.5" fill="#FF0000"/>
+</svg>
