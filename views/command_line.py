@@ -37,7 +37,9 @@ from core.i18n import tr
 #: What reads as a typed value, not a command: a number first («4», «-2»,
 #: «,5», «(4-1)/2»), or the bracket and angle forms some tools take.
 _VALUE = re.compile(r"^\s*([-+]?[\d.,(]|[\[<])")
-_HISTORY = 2
+_HISTORY = 2          # lines in sight; a click on them shows _HISTORY_OPEN
+_HISTORY_OPEN = 15
+_KEEP = 500           # what a session keeps (lines said, entries typed)
 _SUGGESTIONS = 8
 
 
@@ -106,7 +108,10 @@ class CommandLine(QFrame):
         self.setObjectName("command_line")
         self._window = window
         self._tool = None
-        self._lines: list = []
+        self._lines: list = []          # the whole session, said
+        self._typed: list = []          # what was typed, for ↑ / ↓
+        self._recall = None             # where ↑ / ↓ is in _typed
+        self._open = False              # the history unfolded
         self._searching = False
         self._hint = ""
         v = QVBoxLayout(self)
@@ -115,6 +120,9 @@ class CommandLine(QFrame):
         self.history = QLabel(objectName="linea_historial")
         self.history.setTextFormat(Qt.PlainText)
         self.history.setAlignment(Qt.AlignLeft | Qt.AlignBottom)
+        self.history.setCursor(Qt.PointingHandCursor)
+        self.history.setToolTip(tr("Click: the whole history (and again to fold it)"))
+        self.history.mousePressEvent = lambda _e: self.toggle_history()
         v.addWidget(self.history)
         row = QHBoxLayout()
         row.setSpacing(8)
@@ -190,6 +198,9 @@ class CommandLine(QFrame):
     def eventFilter(self, obj, ev) -> bool:
         if obj is self.field and ev.type() == QEvent.KeyPress:
             if ev.key() == Qt.Key_Escape:
+                if self._open:
+                    self.toggle_history(False)
+                    return True
                 if self._list.isVisible():
                     self._list.hide()
                     self._searching = False
@@ -200,13 +211,27 @@ class CommandLine(QFrame):
             if ev.key() in (Qt.Key_Up, Qt.Key_Down) and self._list.isVisible():
                 self._list.step(-1 if ev.key() == Qt.Key_Up else 1)
                 return True
+            if ev.key() in (Qt.Key_Up, Qt.Key_Down) and self._typed:
+                # what was typed before, as AutoCAD's line: ↑ older, ↓ newer
+                n = len(self._typed)
+                i = n if self._recall is None else self._recall
+                i = max(0, i - 1) if ev.key() == Qt.Key_Up else min(n, i + 1)
+                self._recall = i
+                self.field.setText(self._typed[i] if i < n else "")
+                return True
         if obj is self.field and ev.type() == QEvent.FocusOut:
             self._list.hide()
             self._searching = False
         return False
 
+    def _remember(self, text: str) -> None:
+        if text and (not self._typed or self._typed[-1] != text):
+            self._typed = (self._typed + [text])[-_KEEP:]
+        self._recall = None
+
     def _enter(self) -> None:
         text = self.field.text().strip()
+        self._remember(text)
         picked = self._list.current() if self._list.isVisible() else None
         self._list.hide()
         self._searching = False
@@ -241,6 +266,7 @@ class CommandLine(QFrame):
     def _entered(self, text: str, understood: bool) -> None:
         if self._sending:
             return
+        self._remember(text)            # typed over the model: recallable too
         if understood:
             self._say(f"{self.prompt.text()} {text}")
         else:
@@ -266,13 +292,20 @@ class CommandLine(QFrame):
 
     # ---- history ---------------------------------------------------------------
     def _say(self, line: str) -> None:
-        self._lines = (self._lines + [line])[-_HISTORY:]
+        self._lines = (self._lines + [line])[-_KEEP:]
+        self._show_history()
+
+    def toggle_history(self, on=None) -> None:
+        """The whole session's history above the line, or back to two lines
+        (Victor, 15-10). F2, AutoCAD's key for it, is Zoom Extents here."""
+        self._open = (not self._open) if on is None else bool(on)
         self._show_history()
 
     def _show_history(self) -> None:
-        self.history.setText("\n".join(self._lines))
+        rows = _HISTORY_OPEN if self._open else _HISTORY
+        self.history.setText("\n".join(self._lines[-rows:]))
         # room for every line, at the font the theme gives it
-        self.history.setFixedHeight(_HISTORY * self.history.fontMetrics().lineSpacing() + 2)
+        self.history.setFixedHeight(rows * self.history.fontMetrics().lineSpacing() + 2)
 
     def changeEvent(self, ev) -> None:          # a theme change: new font
         super().changeEvent(ev)

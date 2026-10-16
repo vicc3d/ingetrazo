@@ -820,3 +820,37 @@ def test_copy_shows_at_once_box_and_plus_on_the_pointer(window):
     box.click()                                    # the box turns it off again
     assert not vp.active_tool._copy
     assert vp.cursor().pixmap().cacheKey() != plus
+
+
+def test_the_command_line_keeps_and_recalls_its_history(window):
+    """The whole session is kept, two lines show, a click unfolds the last
+    fifteen; ↑ / ↓ on the line bring back what was typed, over the model
+    too (Victor, 15-10, as AutoCAD's line)."""
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+    window._set_measure_place("command")
+    cl = window._command_line
+    for i in range(20):
+        cl._say(f"line {i}")
+    assert len(cl._lines) >= 20
+    assert cl.history.text().count("\n") == 1                 # two in sight
+    cl.toggle_history()
+    assert cl.history.text().count("\n") == 14                # fifteen
+    assert cl.history.text().endswith("line 19")
+    cl.toggle_history()
+    assert cl.history.text().count("\n") == 1
+    window._tool_actions["move"].trigger()
+    _type(window.viewport, "2.5")                             # over the model
+    cl._remember("3m+25cm")                                   # on the line
+
+    def key(k):
+        QApplication.sendEvent(cl.field, QKeyEvent(QEvent.KeyPress, k, Qt.NoModifier))
+
+    key(Qt.Key_Up)
+    assert cl.field.text() == "3m+25cm"
+    key(Qt.Key_Up)
+    assert cl.field.text() == "2.5"
+    key(Qt.Key_Down)
+    assert cl.field.text() == "3m+25cm"
+    key(Qt.Key_Down)
+    assert cl.field.text() == ""
