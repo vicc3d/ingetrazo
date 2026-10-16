@@ -91,6 +91,12 @@ class RotateTool(ProtractorBase):
         self.hover_point = None
 
     # ---- Keyboard -----------------------------------------------------------
+    @property
+    def cursor_plus(self) -> bool:
+        """The little + on the pointer: this one leaves a copy (Ctrl or the
+        options bar's Copy box)."""
+        return bool(getattr(self, "_copy", False))
+
     def on_key(self, viewport, key: int, modifiers) -> bool:
         # Ctrl toggles copy mode (rotate a copy, original stays).
         if key == Qt.Key_Control:

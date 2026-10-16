@@ -262,6 +262,12 @@ class MoveTool(Tool):
         self._last = None
 
     # ---- Keyboard -----------------------------------------------------------
+    @property
+    def cursor_plus(self) -> bool:
+        """The little + on the pointer: this one leaves a copy (Ctrl or the
+        options bar's Copy box)."""
+        return bool(getattr(self, "_copy", False))
+
     def on_key(self, viewport, key: int, modifiers) -> bool:
         if self._grip_rot is not None:
             return self._grip_rot.on_key(viewport, key, modifiers)

@@ -799,3 +799,24 @@ def test_esc_closes_an_open_radial_and_nothing_else(window):
     window._cancel_tool()                  # what the Esc shortcut runs
     assert not r.is_open
     assert type(vp.active_tool).__name__ == "LineTool"   # the tool stays
+
+
+def test_copy_shows_at_once_box_and_plus_on_the_pointer(window):
+    """Ctrl with Move: the options bar's Copy box ticks at once (it waited
+    for the next mouse move) and the pointer gains its + (Victor, 15-10).
+    The box does the same to the pointer."""
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+    vp = window.viewport
+    window._tool_actions["move"].trigger()
+    QApplication.processEvents()
+    box = window._tool_options._checks[0]
+    plain = vp.cursor().pixmap().cacheKey()
+    QApplication.sendEvent(vp, QKeyEvent(QEvent.KeyPress, Qt.Key_Control, Qt.ControlModifier))
+    assert vp.active_tool._copy and box.isChecked()
+    assert vp.active_tool.cursor_plus
+    plus = vp.cursor().pixmap().cacheKey()
+    assert plus != plain
+    box.click()                                    # the box turns it off again
+    assert not vp.active_tool._copy
+    assert vp.cursor().pixmap().cacheKey() != plus

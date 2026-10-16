@@ -7067,6 +7067,18 @@ class Viewport(QOpenGLWidget):
             return False
         return getattr(win, "_measure_place", "") == "command"
 
+    def _tool_state_changed(self) -> None:
+        """A key changed the tool's mode (Ctrl: Move / Rotate a copy): the
+        pointer and the options bar's boxes say so now, not at the next
+        mouse move (Victor, 15-10)."""
+        self._apply_tool_cursor()
+        try:
+            opts = getattr(self.window(), "_tool_options", None)
+        except RuntimeError:            # a bare viewport (tests): no window
+            opts = None
+        if opts is not None:
+            opts.sync_checks()
+
     def _shows_length_label(self) -> bool:
         """The measurement drawn on the model, unless the Measurements box
         sits next to the cursor (views/cursor_box.py): it shows the same
@@ -11615,6 +11627,7 @@ class Viewport(QOpenGLWidget):
         # 2. Active tool gets first shot at the key.
         if self.active_tool is not None:
             if self.active_tool.on_key(self, ev.key(), ev.modifiers()):
+                self._tool_state_changed()
                 return
 
         # 2a'. The keyboard's Menu key still opens the right-click menu (the

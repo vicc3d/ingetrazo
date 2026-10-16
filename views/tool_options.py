@@ -31,6 +31,9 @@ def _copy_toggle(t, vp, on) -> None:
     so the tool does whatever it does for the key (preview, wireframe)."""
     if bool(getattr(t, "_copy", False)) != on:
         t.on_key(vp, Qt.Key_Control, Qt.NoModifier)
+        changed = getattr(vp, "_tool_state_changed", None)
+        if callable(changed):
+            changed()                    # the pointer gains / loses its +
 
 
 # tool class name → [(label, getter(tool), setter(tool, viewport, on))]. The
@@ -96,15 +99,22 @@ class ToolOptionsBar(QFrame):
             self._with_fields = fields
             self._rebuild(tool, caption if fields else None)
             self._caption = caption
-        for (label, get, _set), box in zip(self._options(tool), self._checks):
-            box.blockSignals(True)
-            box.setChecked(get(tool))
-            box.blockSignals(False)
+        self.sync_checks()
         if not typing:
             parts = [p.strip() for p in value.split(";")] if len(self._fields) > 1 else [value]
             for field, text in zip(self._fields, parts):
                 if not field.hasFocus():
                     field.setText(text)
+
+    def sync_checks(self) -> None:
+        """The boxes from the tool's state (a key may have changed it)."""
+        tool = self._window.viewport.active_tool
+        if tool is not self._tool:
+            return
+        for (label, get, _set), box in zip(self._options(tool), self._checks):
+            box.blockSignals(True)
+            box.setChecked(get(tool))
+            box.blockSignals(False)
 
     def _options(self, tool):
         return OPTIONS.get(type(tool).__name__, []) if tool is not None else []
