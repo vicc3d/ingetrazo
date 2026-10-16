@@ -19,7 +19,9 @@ Two of them, one drawing (RadialMenu):
 
 Release on the centre (or Esc): nothing. Nothing moves while it is open
 (a learned direction must not become a moving target) and nothing is
-decorative: no shadow, no transparency, no animation. Layout and content:
+decorative: no transparency, no animation; only a soft shadow under the ring
+so it reads over the model (drawn once, measured: views/shadow.py). A tap of
+V leaves it open; Esc, the centre or a click closes it. Layout and content:
 03-menu-radial.md of the proposal.
 """
 
