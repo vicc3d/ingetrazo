@@ -11789,6 +11789,18 @@ class Viewport(QOpenGLWidget):
         calls this too: it used to carry its own copy of the cascade,
         without the group step, so Esc never left a group (Marco,
         2026-09-14: «he hecho Esc varias veces y no salgo»)."""
+        # An open radial (views/radial.py) first: Esc closes it and nothing
+        # else. Its own Esc in keyPressEvent never ran, because this action
+        # takes the key before the widget sees it (Victor, 15-10).
+        try:
+            win = self.window()
+        except RuntimeError:            # a bare viewport (tests): no window
+            win = None
+        for name in ("_tool_radial", "_context_radial"):
+            radial = getattr(win, name, None)
+            if radial is not None and radial.is_open:
+                radial.close_menu()
+                return
         if self._value_buffer:
             self._set_value_buffer("")
             return

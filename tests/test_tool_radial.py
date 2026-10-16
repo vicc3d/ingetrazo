@@ -783,3 +783,19 @@ def test_sums_typed_over_the_model_reach_the_command_line(window):
     window._set_measure_place("cursor")          # the box: no sums, as before
     _type(vp, "2+1", enter=False)
     assert "+" not in vp._value_buffer
+
+
+def test_esc_closes_an_open_radial_and_nothing_else(window):
+    """The window's Esc (Cancel) takes the key before the viewport: it must
+    close an open radial first, and leave the tool and selection alone
+    (Victor, 15-10: the radial only closed by picking a tool)."""
+    from PySide6.QtCore import QPoint
+    vp = window.viewport
+    window._tool_actions["line"].trigger()
+    r = window._tool_radial
+    r.open_at(QPoint(vp.width() // 2, vp.height() // 2))
+    r._sticky = True                       # a tap: it stays open
+    assert r.is_open
+    window._cancel_tool()                  # what the Esc shortcut runs
+    assert not r.is_open
+    assert type(vp.active_tool).__name__ == "LineTool"   # the tool stays
