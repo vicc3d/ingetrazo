@@ -526,6 +526,18 @@ def _inherit_paint(face, mother) -> None:
             face.attrs[k] = dict(v) if isinstance(v, dict) else v
 
 
+def _unselect(scene, item) -> None:
+    """Out of the selection, whatever holds it (a set, or a list in a test
+    scene)."""
+    sel = getattr(scene, "selection", None)
+    if sel is None:
+        return
+    if hasattr(sel, "discard"):
+        sel.discard(item)
+    elif item in sel:
+        sel.remove(item)
+
+
 class AddFaceCommand(Command):
     """Add a face, dividing any coplanar face it lands strictly inside.
 
@@ -554,6 +566,17 @@ class AddFaceCommand(Command):
         self._punches: list[tuple[Face, list]] = []
         self._subdiv_mother: Optional[Face] = None
         self._subdiv_remainder: Optional[list] = None
+        # The boundary edges this command created along with the face (none
+        # of them existed before): undo takes them too, as AddEdgeCommand
+        # does with its own. A Move-copy of loose faces left its outlines
+        # behind on undo (Victor, 15-10).
+        self._owned_edges: list = []
+
+    def _loops(self) -> list:
+        loops = [self.vertices]
+        if self.preset_holes:
+            loops += self.preset_holes
+        return loops
 
     def do(self, scene) -> None:
         m = scene.mesh
@@ -562,10 +585,30 @@ class AddFaceCommand(Command):
                 [list(loop) for loop in self.preset_holes]
                 if self.preset_holes else None
             )
+            # which sides already have an edge (they stay on undo)
+            existing = set()
+            for lp in self._loops():
+                n = len(lp)
+                for i in range(n):
+                    v0, v1 = m.vertex_at(lp[i]), m.vertex_at(lp[(i + 1) % n])
+                    if v0 is not None and v1 is not None:
+                        e = m.find_edge(v0, v1)
+                        if e is not None:
+                            existing.add(id(e))
             self.face = m.add_face(self.vertices, holes)
             if self.attrs:
                 self.face.attrs.update(self.attrs)
+            self._owned_edges = []
+            for lp in (self.face.loop, *self.face.hole_loops):
+                n = len(lp)
+                for i in range(n):
+                    e = m.find_edge(lp[i], lp[(i + 1) % n])
+                    if e is not None and id(e) not in existing \
+                            and e not in self._owned_edges:
+                        self._owned_edges.append(e)
         else:
+            for e in self._owned_edges:   # redo: its own edges back first
+                m.relink_edge(e)
             m.relink_face(self.face)  # redo
 
         if not self.auto:
@@ -639,6 +682,11 @@ class AddFaceCommand(Command):
         self._punches = []
         if self.face is not None:
             m.remove_face(self.face)
+            _unselect(scene, self.face)
+        for e in self._owned_edges:
+            if not e.faces:                  # nothing else came to lean on it
+                m.remove_edge(e)
+                _unselect(scene, e)
         scene.version += 1
 
 
