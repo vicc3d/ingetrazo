@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- pie · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <path d="M 6 18 L 6 6 A 12 12 0 0 1 18 18 Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" />
-    <circle cx="6.5" cy="18.5" r="1.5" fill="#FF0000" />
-  
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M 6 20.2 V 4.4 M 3.8 18 H 19.6" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 4.6 6.1 A 12 12 0 0 1 18.1 19.4" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+    <circle cx="6" cy="18" r="1.4" fill="#FF0000" />
 </svg>

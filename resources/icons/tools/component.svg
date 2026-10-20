@@ -1,21 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- component · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <rect x="4" y="4" width="16" height="16" rx="0.5" fill="none" stroke="#000000" stroke-width="1.5" />
-  <g fill="#000000">
-    <circle cx="4" cy="12" r="1" />
-    <circle cx="7" cy="12" r="1" />
-    <circle cx="10" cy="12" r="1" />
-    <circle cx="14" cy="12" r="1" />
-    <circle cx="17" cy="12" r="1" />
-    <circle cx="20" cy="12" r="1" />
-  </g>
-  <g fill="#000000">
-    <circle cx="12" cy="4" r="1" />
-    <circle cx="12" cy="7" r="1" />
-    <circle cx="12" cy="10" r="1" />
-    <circle cx="12" cy="14" r="1" />
-    <circle cx="12" cy="17" r="1" />
-    <circle cx="12" cy="20" r="1" />
-  </g>
-  <circle cx="4.5" cy="20.5" r="1.5" fill="#FF0000" />
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <circle cx="5.75" cy="12" r="0.75" fill="#000000" />
+    <circle cx="8.25" cy="12" r="0.75" fill="#000000" />
+    <circle cx="10.75" cy="12" r="0.75" fill="#000000" />
+    <circle cx="13.25" cy="12" r="0.75" fill="#000000" />
+    <circle cx="15.75" cy="12" r="0.75" fill="#000000" />
+    <circle cx="18.25" cy="12" r="0.75" fill="#000000" />
+    <circle cx="12" cy="5.75" r="0.75" fill="#000000" />
+    <circle cx="12" cy="8.25" r="0.75" fill="#000000" />
+    <circle cx="12" cy="10.75" r="0.75" fill="#000000" />
+    <circle cx="12" cy="13.25" r="0.75" fill="#000000" />
+    <circle cx="12" cy="15.75" r="0.75" fill="#000000" />
+    <circle cx="12" cy="18.25" r="0.75" fill="#000000" />
+    <path d="M 2.85 4 L 21.15 4 M 20 2.85 L 20 21.15 M 21.15 20 L 2.15 20 M 4 21.85 L 4 2.85" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="4" cy="20" r="1.4" fill="#FF0000" />
 </svg>

@@ -1,30 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- arr_ungroup · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <g fill="#000000">
-    <circle cx="2.5" cy="2.5" r="0.5" />
-    <circle cx="4.5" cy="2.5" r="0.5" />
-    <circle cx="6.5" cy="2.5" r="0.5" />
-    <circle cx="8.5" cy="2.5" r="0.5" />
-    <circle cx="10.5" cy="2.5" r="0.5" />
-    <circle cx="12.5" cy="2.5" r="0.5" />
-    <circle cx="14.5" cy="2.5" r="0.5" />
-    <circle cx="14.5" cy="4.5" r="0.5" />
-    <circle cx="14.5" cy="6.5" r="0.5" />
-    <circle cx="14.5" cy="8.5" r="0.5" />
-    <circle cx="14.5" cy="10.5" r="0.5" />
-    <circle cx="14.5" cy="12.5" r="0.5" />
-    <circle cx="14.5" cy="14.5" r="0.5" />
-    <circle cx="12.5" cy="14.5" r="0.5" />
-    <circle cx="10.5" cy="14.5" r="0.5" />
-    <circle cx="8.5" cy="14.5" r="0.5" />
-    <circle cx="6.5" cy="14.5" r="0.5" />
-    <circle cx="4.5" cy="14.5" r="0.5" />
-    <circle cx="2.5" cy="14.5" r="0.5" />
-    <circle cx="2.5" cy="12.5" r="0.5" />
-    <circle cx="2.5" cy="10.5" r="0.5" />
-    <circle cx="2.5" cy="8.5" r="0.5" />
-    <circle cx="2.5" cy="6.5" r="0.5" />
-    <circle cx="2.5" cy="4.5" r="0.5" />
-  </g>
-  <path d="M 5.5 5.5 L 3.5 3.5 M 10.5 10.5 L 12.5 12.5 M 10.5 5.5 L 12.5 3.5 M 5.5 10.5 L 3.5 12.5" stroke="#FF0000" stroke-width="1" stroke-linecap="round" />
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <circle cx="2" cy="2" r="0.52" fill="#000000" />
+    <circle cx="3.71" cy="2" r="0.52" fill="#000000" />
+    <circle cx="5.43" cy="2" r="0.52" fill="#000000" />
+    <circle cx="7.14" cy="2" r="0.52" fill="#000000" />
+    <circle cx="8.86" cy="2" r="0.52" fill="#000000" />
+    <circle cx="10.57" cy="2" r="0.52" fill="#000000" />
+    <circle cx="12.29" cy="2" r="0.52" fill="#000000" />
+    <circle cx="14" cy="2" r="0.52" fill="#000000" />
+    <circle cx="14" cy="3.71" r="0.52" fill="#000000" />
+    <circle cx="14" cy="5.43" r="0.52" fill="#000000" />
+    <circle cx="14" cy="7.14" r="0.52" fill="#000000" />
+    <circle cx="14" cy="8.86" r="0.52" fill="#000000" />
+    <circle cx="14" cy="10.57" r="0.52" fill="#000000" />
+    <circle cx="14" cy="12.29" r="0.52" fill="#000000" />
+    <circle cx="14" cy="14" r="0.52" fill="#000000" />
+    <circle cx="12.29" cy="14" r="0.52" fill="#000000" />
+    <circle cx="10.57" cy="14" r="0.52" fill="#000000" />
+    <circle cx="8.86" cy="14" r="0.52" fill="#000000" />
+    <circle cx="7.14" cy="14" r="0.52" fill="#000000" />
+    <circle cx="5.43" cy="14" r="0.52" fill="#000000" />
+    <circle cx="3.71" cy="14" r="0.52" fill="#000000" />
+    <circle cx="2" cy="14" r="0.52" fill="#000000" />
+    <circle cx="2" cy="12.29" r="0.52" fill="#000000" />
+    <circle cx="2" cy="10.57" r="0.52" fill="#000000" />
+    <circle cx="2" cy="8.86" r="0.52" fill="#000000" />
+    <circle cx="2" cy="7.14" r="0.52" fill="#000000" />
+    <circle cx="2" cy="5.43" r="0.52" fill="#000000" />
+    <circle cx="2" cy="3.71" r="0.52" fill="#000000" />
+    <path d="M 5.5 5.5 L 3.5 3.5 M 10.5 10.5 L 12.5 12.5 M 10.5 5.5 L 12.5 3.5 M 5.5 10.5 L 3.5 12.5" fill="none" stroke="#FF0000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- texture · IngeTrazo · limpiado de texture.svg -->
-  <path d="M3.34,12L12,7L20.66,12L12,17Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M3.34,12L20.66,12" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M7.4,14L16.6,14" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M7.4,10L16.6,10" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="3.5" cy="12.5" r="1.5" fill="#FF0000"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <circle cx="9.52" cy="7.17" r="0.75" fill="#000000" />
+    <circle cx="12" cy="8.6" r="0.75" fill="#000000" />
+    <circle cx="14.48" cy="10.03" r="0.75" fill="#000000" />
+    <circle cx="14.48" cy="7.17" r="0.75" fill="#000000" />
+    <circle cx="9.52" cy="10.03" r="0.75" fill="#000000" />
+    <path d="M 11 3.43 L 21 9.17 M 21 8.03 L 11 13.77 M 13 13.77 L 2.22 7.58 M 2.22 9.62 L 13 3.43" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="4" cy="8.6" r="1.4" fill="#FF0000" />
 </svg>

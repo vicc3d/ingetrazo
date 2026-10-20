@@ -1,10 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- comp_leyenda · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <rect x="2.5" y="3.5" width="2.5" height="2" fill="#FF0000" />
-    <line x1="7" y1="4.5" x2="13.5" y2="4.5" stroke="#000000" stroke-width="1" stroke-linecap="round" />
-    <rect x="2.5" y="7" width="2.5" height="2" fill="none" stroke="#000000" stroke-width="1" />
-    <line x1="7" y1="8" x2="13.5" y2="8" stroke="#000000" stroke-width="1" stroke-linecap="round" />
-    <rect x="2.5" y="10.5" width="2.5" height="2" fill="none" stroke="#000000" stroke-width="1" />
-    <line x1="7" y1="11.5" x2="11.5" y2="11.5" stroke="#000000" stroke-width="1" stroke-linecap="round" />
-  
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <rect x="2.5" y="3.5" width="2.5" height="2" fill="#FF0000" stroke="none" />
+    <path d="M 7 4.5 L 13.5 4.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+    <path d="M 2.05 7 L 5.45 7 M 5 6.62 L 5 9.38 M 5.45 9 L 2.05 9 M 2.5 9.38 L 2.5 6.62" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 7 8 L 13.5 8" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+    <path d="M 2.05 10.5 L 5.45 10.5 M 5 10.12 L 5 12.88 M 5.45 12.5 L 2.05 12.5 M 2.5 12.88 L 2.5 10.12" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 7 11.5 L 11.5 11.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
 </svg>

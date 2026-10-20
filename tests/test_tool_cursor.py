@@ -27,17 +27,17 @@ def _drawn_hotspot(key):
 
 def test_tool_cursor_builds_bitmap_with_hotspot():
     from views.icons import tool_cursor
-    # Line and Move have a drawn icon (the contest proposal): the hotspot is
-    # its first accent dot — where the click lands — at (0, 8) on the canvas.
-    cur = tool_cursor("line")                  # dot (4.47, 19.53)
+    # Line, Eraser and Move have a drawn icon (the contest proposal): the
+    # hotspot is where its red marks the click, wherever the drawing puts it.
+    cur = tool_cursor("line")
     assert cur is not None
     assert not cur.pixmap().isNull()
     hs = cur.hotSpot()
-    assert (hs.x(), hs.y()) == (4, 28)
+    assert (hs.x(), hs.y()) == _drawn_hotspot("line")
     ers = tool_cursor("eraser").hotSpot()
     assert (ers.x(), ers.y()) == _drawn_hotspot("eraser")   # its red dot
     mv = tool_cursor("move").hotSpot()
-    assert (mv.x(), mv.y()) == (8, 24)         # the grab dot (7.5, 16.5)
+    assert (mv.x(), mv.y()) == _drawn_hotspot("move")
     pp = tool_cursor("pushpull").hotSpot()
     assert (pp.x(), pp.y()) == (12, 16)        # middle of the active face
     assert tool_cursor("select") is None       # Select keeps the arrow

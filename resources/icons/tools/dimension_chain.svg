@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- dimension_chain · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <line x1="3" y1="12" x2="21" y2="12" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
-    <line x1="3" y1="7" x2="3" y2="17" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
-    <line x1="10" y1="7" x2="10" y2="17" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
-    <line x1="21" y1="7" x2="21" y2="17" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
-    <circle cx="10.5" cy="12.5" r="1.5" fill="#FF0000" />
-  
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M 2.15 12 L 21.85 12" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 3 7 L 3 17" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 10 7 L 10 17" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 21 7 L 21 17" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+    <circle cx="10" cy="12" r="1.4" fill="#FF0000" />
 </svg>

@@ -1,19 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- paste · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <g fill="#000000">
-    <circle cx="2.5" cy="2.5" r="0.5" />
-    <circle cx="4.5" cy="2.5" r="0.5" />
-    <circle cx="6.5" cy="2.5" r="0.5" />
-    <circle cx="8.5" cy="2.5" r="0.5" />
-    <circle cx="8.5" cy="4.5" r="0.5" />
-    <circle cx="8.5" cy="6.5" r="0.5" />
-    <circle cx="8.5" cy="8.5" r="0.5" />
-    <circle cx="6.5" cy="8.5" r="0.5" />
-    <circle cx="4.5" cy="8.5" r="0.5" />
-    <circle cx="2.5" cy="8.5" r="0.5" />
-    <circle cx="2.5" cy="6.5" r="0.5" />
-    <circle cx="2.5" cy="4.5" r="0.5" />
-  </g>
-  <rect x="8" y="8" width="5.5" height="5.5" fill="none" stroke="#000000" stroke-width="1" />
-  <path d="M 5.5 8 L 10.5 8 M 9 6.5 L 10.5 8 L 9 9.5" fill="none" stroke="#FF0000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <circle cx="2.5" cy="2.5" r="0.52" fill="#000000" />
+    <circle cx="4.33" cy="2.5" r="0.52" fill="#000000" />
+    <circle cx="6.17" cy="2.5" r="0.52" fill="#000000" />
+    <circle cx="8" cy="2.5" r="0.52" fill="#000000" />
+    <circle cx="8" cy="4.65" r="0.52" fill="#000000" />
+    <circle cx="8" cy="6.8" r="0.52" fill="#000000" />
+    <circle cx="4.65" cy="8" r="0.52" fill="#000000" />
+    <circle cx="2.5" cy="8" r="0.52" fill="#000000" />
+    <circle cx="2.5" cy="6.17" r="0.52" fill="#000000" />
+    <circle cx="2.5" cy="4.33" r="0.52" fill="#000000" />
+    <path d="M 7.28 8 L 14.22 8 M 13.5 7.28 L 13.5 14.22 M 14.22 13.5 L 7.28 13.5 M 8 14.22 L 8 7.28" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 5.5 8 L 10.62 8 M 9 6.5 L 10.66 8.16 M 10.66 7.84 L 9 9.5" fill="none" stroke="#FF0000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

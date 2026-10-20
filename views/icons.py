@@ -2104,13 +2104,30 @@ def svg_hotspot(path) -> tuple:
     import re
     text = path.read_text("utf-8")
     acc = r'fill="#FF0000"'
+    # the click dot: the biggest red circle (a dotted red arc around it is
+    # made of smaller ones), the first of them on a tie
+    best = None
     for m in re.finditer(r"<circle\b[^>]*>", text, flags=re.I):
         tag = m.group(0)
         if re.search(acc, tag, flags=re.I):
             cx = re.search(r'cx="([-\d.]+)"', tag)
             cy = re.search(r'cy="([-\d.]+)"', tag)
+            r = re.search(r'\sr="([-\d.]+)"', tag)
             if cx and cy:
-                return float(cx.group(1)), float(cy.group(1))
+                rad = float(r.group(1)) if r else 0.0
+                if best is None or rad > best[0]:
+                    best = (rad, float(cx.group(1)), float(cy.group(1)))
+    if best is not None:
+        return best[1], best[2]
+    # a red face (the active face): its middle
+    for m in re.finditer(r"<polygon\b[^>]*>", text, flags=re.I):
+        tag = m.group(0)
+        if re.search(acc, tag, flags=re.I):
+            pts = re.search(r'points="([^"]+)"', tag)
+            nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", pts.group(1))] if pts else []
+            xs, ys = nums[0::2], nums[1::2]
+            if xs and ys:
+                return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     for m in re.finditer(r"<path\b[^>]*>", text, flags=re.I):
         tag = m.group(0)
         if re.search(acc, tag, flags=re.I) or re.search(r'stroke="#FF0000"', tag, flags=re.I):

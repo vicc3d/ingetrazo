@@ -1,35 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- pushpull · IngeTrazo · limpiado de pushpull.svg -->
-  <g fill="#000000">
-    <circle cx="3" cy="17" r="1" />
-    <circle cx="3" cy="13" r="1" />
-    <circle cx="3" cy="9" r="1" />
-  </g>
-  <g fill="#000000">
-    <circle cx="9" cy="20" r="1" />
-    <circle cx="9" cy="17" r="1" />
-    <circle cx="9" cy="13" r="1" />
-    <circle cx="9" cy="10" r="1" />
-  </g>
-  <g fill="#000000">
-    <circle cx="21" cy="17" r="1" />
-    <circle cx="21" cy="13" r="1" />
-    <circle cx="21" cy="9" r="1" />
-  </g>
-  <g fill="#000000">
-    <circle cx="15" cy="20" r="1" />
-    <circle cx="15" cy="17" r="1" />
-    <circle cx="15" cy="13" r="1" />
-    <circle cx="15" cy="10" r="1" />
-  </g>
-  <path d="M12,4L20.66,9L15.464,12L12,9.771L8.536,12L3.34,9Z" fill="#FF0000" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-  <g fill="#000000">
-    <circle cx="3.34" cy="17" r="0.75" />
-    <circle cx="5.938" cy="18.5" r="0.75" />
-    <circle cx="8.536" cy="20" r="0.75" />
-    <circle cx="12" cy="18" r="0.75" />
-    <circle cx="15.464" cy="20" r="0.75" />
-    <circle cx="18.062" cy="18.5" r="0.75" />
-    <circle cx="20.66" cy="17" r="0.75" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <polygon points="12,3.5 20,7.5 12,11.5 4,7.5" fill="#FF0000" stroke="none" />
+    <circle cx="4" cy="15.25" r="0.75" fill="#000000" />
+    <circle cx="4" cy="17.5" r="0.75" fill="#000000" />
+    <circle cx="6.67" cy="18.67" r="0.75" fill="#000000" />
+    <circle cx="9.33" cy="19.83" r="0.75" fill="#000000" />
+    <circle cx="12" cy="21" r="0.75" fill="#000000" />
+    <circle cx="14.67" cy="19.83" r="0.75" fill="#000000" />
+    <circle cx="17.33" cy="18.67" r="0.75" fill="#000000" />
+    <circle cx="20" cy="17.5" r="0.75" fill="#000000" />
+    <circle cx="20" cy="15.25" r="0.75" fill="#000000" />
+    <circle cx="12" cy="18.25" r="0.75" fill="#000000" />
+    <circle cx="12" cy="15.5" r="0.75" fill="#000000" />
+    <circle cx="12" cy="12.75" r="0.75" fill="#000000" />
+    <path d="M 10.97 2.99 L 21.03 8.01 M 21.03 6.99 L 10.97 12.01 M 13.03 12.01 L 2.97 6.99 M 2.97 8.01 L 13.03 2.99" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 4 6.42 L 4 13.5" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 20 6.42 L 20 13.5" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
 </svg>

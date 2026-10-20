@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- eyedropper · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <polygon points="12,11 20,15.6 12,20.2 4,15.6" fill="none" stroke="#000000" stroke-width="1.5" stroke-linejoin="round" />
-    <circle cx="12.5" cy="15.5" r="1.5" fill="#FF0000" />
-    <path d="M 12 15.6 L 12 4 M 9.5 6.5 L 12 4 L 14.5 6.5" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-  
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M 11 10.43 L 21 16.17 M 21 15.03 L 11 20.77 M 13 20.77 L 3 15.03 M 3 16.17 L 13 10.43" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 12 17.65 L 12 3.8 M 9.5 6.5 L 12.25 3.75 M 11.75 3.75 L 14.5 6.5" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="12" cy="15.6" r="1.4" fill="#FF0000" />
 </svg>

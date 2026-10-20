@@ -1,25 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- section_planes · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <g fill="#000000">
-    <circle cx="8" cy="3" r="0.5" />
-    <circle cx="10" cy="4.167" r="0.5" />
-    <circle cx="12" cy="5.333" r="0.5" />
-    <circle cx="14" cy="6.5" r="0.5" />
-    <circle cx="12" cy="7.667" r="0.5" />
-    <circle cx="10" cy="8.833" r="0.5" />
-    <circle cx="8" cy="10" r="0.5" />
-    <circle cx="6" cy="8.833" r="0.5" />
-    <circle cx="4" cy="7.667" r="0.5" />
-    <circle cx="2" cy="6.5" r="0.5" />
-    <circle cx="4" cy="5.333" r="0.5" />
-    <circle cx="6" cy="4.167" r="0.5" />
-  </g>
-  <g fill="#FF0000">
-    <circle cx="8.5" cy="2.5" r="0.5" />
-    <circle cx="8.5" cy="5.5" r="0.5" />
-    <circle cx="8.5" cy="7.5" r="0.5" />
-    <circle cx="8.5" cy="9.5" r="0.5" />
-    <circle cx="8.5" cy="11.5" r="0.5" />
-    <circle cx="8.5" cy="13.5" r="0.5" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <circle cx="8" cy="3" r="0.52" fill="#000000" />
+    <circle cx="9.5" cy="3.88" r="0.52" fill="#000000" />
+    <circle cx="11" cy="4.75" r="0.52" fill="#000000" />
+    <circle cx="12.5" cy="5.62" r="0.52" fill="#000000" />
+    <circle cx="14" cy="6.5" r="0.52" fill="#000000" />
+    <circle cx="12.5" cy="7.38" r="0.52" fill="#000000" />
+    <circle cx="11" cy="8.25" r="0.52" fill="#000000" />
+    <circle cx="9.5" cy="9.12" r="0.52" fill="#000000" />
+    <circle cx="8" cy="10" r="0.52" fill="#000000" />
+    <circle cx="6.5" cy="9.12" r="0.52" fill="#000000" />
+    <circle cx="5" cy="8.25" r="0.52" fill="#000000" />
+    <circle cx="3.5" cy="7.38" r="0.52" fill="#000000" />
+    <circle cx="2" cy="6.5" r="0.52" fill="#000000" />
+    <circle cx="3.5" cy="5.62" r="0.52" fill="#000000" />
+    <circle cx="5" cy="4.75" r="0.52" fill="#000000" />
+    <circle cx="6.5" cy="3.88" r="0.52" fill="#000000" />
+    <circle cx="8" cy="4.75" r="0.52" fill="#FF0000" />
+    <circle cx="8" cy="6.5" r="0.52" fill="#FF0000" />
+    <circle cx="8" cy="8.25" r="0.52" fill="#FF0000" />
+    <circle cx="8" cy="11.75" r="0.52" fill="#FF0000" />
+    <circle cx="8" cy="13.5" r="0.52" fill="#FF0000" />
 </svg>

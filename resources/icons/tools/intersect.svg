@@ -1,6 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- intersect · IngeTrazo · limpiado de intersect.svg -->
-  <path d="M6.804,4L17.196,10L17.196,20L6.804,14Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M3.34,11L10.268,7L20.66,13L13.732,17Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M6.804,9L17.196,15" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <circle cx="8" cy="3" r="0.75" fill="#000000" />
+    <circle cx="10.6" cy="3" r="0.75" fill="#000000" />
+    <circle cx="13.2" cy="3" r="0.75" fill="#000000" />
+    <circle cx="15.8" cy="3" r="0.75" fill="#000000" />
+    <circle cx="18.4" cy="3" r="0.75" fill="#000000" />
+    <circle cx="21" cy="3" r="0.75" fill="#000000" />
+    <circle cx="20.29" cy="5.29" r="0.75" fill="#000000" />
+    <circle cx="19.57" cy="7.57" r="0.75" fill="#000000" />
+    <circle cx="18.86" cy="9.86" r="0.75" fill="#000000" />
+    <circle cx="18.14" cy="12.14" r="0.75" fill="#000000" />
+    <circle cx="17.43" cy="14.43" r="0.75" fill="#000000" />
+    <circle cx="16.71" cy="16.71" r="0.75" fill="#000000" />
+    <circle cx="16" cy="19" r="0.75" fill="#000000" />
+    <circle cx="13.25" cy="19" r="0.75" fill="#000000" />
+    <circle cx="10.5" cy="19" r="0.75" fill="#000000" />
+    <circle cx="7.75" cy="19" r="0.75" fill="#000000" />
+    <circle cx="5" cy="19" r="0.75" fill="#000000" />
+    <circle cx="6" cy="13.67" r="0.75" fill="#000000" />
+    <circle cx="6.5" cy="11" r="0.75" fill="#000000" />
+    <circle cx="7" cy="8.33" r="0.75" fill="#000000" />
+    <path d="M 2.85 6 L 19.15 6 M 18.33 4.9 L 14.67 17.1 M 16.15 16 L 2.15 16 M 2.89 17.14 L 4.11 4.86" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 7.34 5.06 L 15.66 16.94" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" />
 </svg>

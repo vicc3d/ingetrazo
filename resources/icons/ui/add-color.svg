@@ -1,6 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- add-color · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <rect x="2" y="2" width="9" height="9" fill="none" stroke="#000000" stroke-width="1" />
-    <path d="M 10 12.5 H 13.5 M 12 10.5 V 14" stroke="#FF0000" stroke-width="1" stroke-linecap="round" />
-  
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path d="M 1.35 2 L 11.72 2 M 11 1.35 L 11 11.72 M 11.72 11 L 1.35 11 M 2 11.72 L 2 1.35" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 10 12.5 L 13.5 12.5 M 12 10.5 L 12 14" fill="none" stroke="#FF0000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

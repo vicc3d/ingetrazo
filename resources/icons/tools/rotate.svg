@@ -1,19 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- rotate · IngeTrazo · limpiado de rotate.svg -->
-  <rect x="-35.755" y="65.933" width="13.856" height="7.497" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-256) translate(0,192) rotate(-31.246234)" />
-  <g fill="#000000">
-    <circle cx="6.804" cy="11" r="0.75" />
-    <circle cx="10.267" cy="10.913" r="0.75" />
-    <circle cx="13.73" cy="10.827" r="0.75" />
-    <circle cx="17.193" cy="10.741" r="0.75" />
-    <circle cx="20.656" cy="10.654" r="0.75" />
-    <circle cx="20.749" cy="14.402" r="0.75" />
-    <circle cx="20.843" cy="18.149" r="0.75" />
-    <circle cx="17.38" cy="18.235" r="0.75" />
-    <circle cx="13.917" cy="18.322" r="0.75" />
-    <circle cx="10.454" cy="18.408" r="0.75" />
-    <circle cx="6.991" cy="18.494" r="0.75" />
-    <circle cx="6.898" cy="14.747" r="0.75" />
-  </g>
-  <circle cx="6" cy="18" r="1.5" fill="#FF0000" />
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <circle cx="7" cy="7" r="0.75" fill="#000000" />
+    <circle cx="9.5" cy="7" r="0.75" fill="#000000" />
+    <circle cx="12" cy="7" r="0.75" fill="#000000" />
+    <circle cx="14.5" cy="7" r="0.75" fill="#000000" />
+    <circle cx="17" cy="7" r="0.75" fill="#000000" />
+    <circle cx="17" cy="9.5" r="0.75" fill="#000000" />
+    <circle cx="17" cy="12" r="0.75" fill="#000000" />
+    <circle cx="17" cy="14.5" r="0.75" fill="#000000" />
+    <circle cx="17" cy="17" r="0.75" fill="#000000" />
+    <circle cx="14.5" cy="17" r="0.75" fill="#000000" />
+    <circle cx="12" cy="17" r="0.75" fill="#000000" />
+    <circle cx="9.5" cy="17" r="0.75" fill="#000000" />
+    <circle cx="7" cy="17" r="0.75" fill="#000000" />
+    <circle cx="7" cy="14.5" r="0.75" fill="#000000" />
+    <circle cx="7" cy="12" r="0.75" fill="#000000" />
+    <circle cx="7" cy="9.5" r="0.75" fill="#000000" />
+    <path d="M 9.3 4.6 L 20.1 10.8 M 18.8 9.3 L 12.6 20.1 M 14.7 19.4 L 3.9 13.2 M 5.2 14.7 L 11.4 3.9" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 18 7.5 A 8.5 8.5 0 0 1 20 13 M 18.3 14.2 L 20.2 12.8 M 20.6 10.8 L 19.9 13.3" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="12" cy="12" r="1.4" fill="#FF0000" />
 </svg>

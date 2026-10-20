@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- export_pdf · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <path d="M 9.5 2 L 3 2 L 3 14 L 13 14 L 13 5.5 Z" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" />
-    <path d="M 9.5 2 L 9.5 5.5 L 13 5.5" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" />
-    <path d="M 6 9.5 L 11.5 9.5 M 9.5 7.5 L 11.5 9.5 L 9.5 11.5" fill="none" stroke="#FF0000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-  
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path d="M 10.22 2 L 2.28 2 M 3 1.35 L 3 14.65 M 2.28 14 L 13.72 14 M 13 14.65 L 13 4.78 M 13.51 6.01 L 8.99 1.49" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 9.5 2 L 9.5 5.72 M 9.28 5.5 L 13 5.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 6 9.5 L 11.62 9.5 M 9.5 7.5 L 11.66 9.66 M 11.66 9.34 L 9.5 11.5" fill="none" stroke="#FF0000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

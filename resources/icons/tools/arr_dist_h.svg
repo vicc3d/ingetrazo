@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- arr_dist_h · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <rect x="3.5" y="5" width="3" height="14" fill="none" stroke="#000000" stroke-width="1.5" />
-    <rect x="10.5" y="5" width="3" height="14" fill="none" stroke="#000000" stroke-width="1.5" />
-    <rect x="17.5" y="5" width="3" height="14" fill="none" stroke="#000000" stroke-width="1.5" />
-    <line x1="6.5" y1="12" x2="10.5" y2="12" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" />
-    <line x1="13.5" y1="12" x2="17.5" y2="12" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" />
-  
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M 2.95 5 L 7.05 5 M 6.5 3.85 L 6.5 20.15 M 7.05 19 L 2.95 19 M 3.5 20.15 L 3.5 3.85" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 9.95 5 L 14.05 5 M 13.5 3.85 L 13.5 20.15 M 14.05 19 L 9.95 19 M 10.5 20.15 L 10.5 3.85" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 16.95 5 L 21.05 5 M 20.5 3.85 L 20.5 20.15 M 21.05 19 L 16.95 19 M 17.5 20.15 L 17.5 3.85" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 5.78 12 L 11.22 12" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 12.78 12 L 18.22 12" fill="none" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" />
 </svg>

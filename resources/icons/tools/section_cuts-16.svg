@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- section_cuts · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <polygon points="8,2.5 13.5,5.5 13.5,10.5 8,13.5 2.5,10.5 2.5,5.5" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" />
-    <path d="M 8 2.5 L 8 8 L 13.5 5.5 M 8 8 L 2.5 5.5" fill="none" stroke="#000000" stroke-width="1" stroke-linejoin="round" />
-    <polygon points="8,8 11,6.5 11,10.5 8,11.8" fill="#FF0000" stroke="#000000" stroke-width="1" stroke-linejoin="round" />
-  
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <polygon points="8,8 11,6.5 11,10.5 8,11.8" fill="#FF0000" stroke="none" />
+    <path d="M 7.37 2.16 L 14.13 5.84 M 13.5 4.78 L 13.5 11.22 M 14.13 10.16 L 7.37 13.84 M 8.63 13.84 L 1.87 10.16 M 2.5 11.22 L 2.5 4.78 M 1.87 5.84 L 8.63 2.16" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 8 1.78 L 8 8.72 M 7.34 8.3 L 14.16 5.2 M 8.66 8.3 L 1.84 5.2" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 7.46 8.27 L 11.54 6.23 M 11 5.78 L 11 11.22 M 11.54 10.27 L 7.46 12.03 M 8 12.48 L 8 7.32" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

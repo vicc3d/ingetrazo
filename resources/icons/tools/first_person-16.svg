@@ -1,13 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- first_person · IngeTrazo · pack de Victor (14-10), dibujado con ayuda de IA sobre las reglas y plantillas propias -->
-  <line x1="2" y1="14.5" x2="8" y2="3.5" stroke="#000000" stroke-width="1" stroke-linecap="round" />
-  <line x1="14" y1="14.5" x2="8" y2="3.5" stroke="#000000" stroke-width="1" stroke-linecap="round" />
-  <g fill="#000000">
-    <circle cx="4.5" cy="10.5" r="0.5" />
-    <circle cx="6.5" cy="10.5" r="0.5" />
-    <circle cx="8.5" cy="10.5" r="0.5" />
-    <circle cx="10.5" cy="10.5" r="0.5" />
-    <circle cx="12.5" cy="10.5" r="0.5" />
-  </g>
-  <circle cx="8" cy="4" r="1" fill="#FF0000" />
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <circle cx="5.2" cy="11" r="0.52" fill="#000000" />
+    <circle cx="7.07" cy="11" r="0.52" fill="#000000" />
+    <circle cx="8.93" cy="11" r="0.52" fill="#000000" />
+    <circle cx="10.8" cy="11" r="0.52" fill="#000000" />
+    <path d="M 2 14.5 L 8.65 2.31" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+    <path d="M 14 14.5 L 7.35 2.31" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+    <circle cx="8" cy="3.5" r="0.95" fill="#FF0000" />
 </svg>
