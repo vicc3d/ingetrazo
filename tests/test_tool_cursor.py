@@ -94,7 +94,8 @@ def test_every_tool_cursor_is_a_drawn_icon():
         assert not missing, missing
         assert "rectangle_center" in keys
         sx, sy = icons.svg_hotspot(icons._svg_dir() / "rectangle_center.svg")
-        assert (sx, sy) == (12.0, 12.0)              # the first click: the centre
+        # the first click: the centre (a 3 px dot sits on the half pixel)
+        assert abs(sx - 12.0) <= 0.5 and abs(sy - 12.0) <= 0.5
     finally:
         win._saved_version = win.viewport.scene.version
         win.close()

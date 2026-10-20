@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
     <polygon points="11.5,11 14.5,12 9,14 7,12.5" fill="#FF0000" stroke="none" />
-    <path d="M 6.37 3.65 L 12.13 6.85 M 11.5 5.78 L 11.5 11.72 M 12.13 11.35 L 6.37 8.15 M 7 9.22 L 7 3.28" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M 7.63 3.65 L 1.87 6.85 M 2.5 5.78 L 2.5 11.72 M 1.87 11.35 L 7.63 8.15" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M 12.16 6.21 L 6.34 8.79 M 7.66 8.79 L 1.84 6.21" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M 10.96 10.82 L 14.65 12.18 M 14.65 11.75 L 8.32 14.25 M 9.36 14.27 L 6.64 12.23 M 6.32 12.73 L 12.18 10.77" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 7 4 L 11.5 6.5 M 11.5 6.5 L 11.5 11 M 11.5 11 L 7 8.5 M 7 8.5 L 7 4" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 7 4 L 2.5 6.5 M 2.5 6.5 L 2.5 11 M 2.5 11 L 7 8.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 11.5 6.5 L 7 8.5 M 7 8.5 L 2.5 6.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 11.5 11 L 14.5 12 M 14.5 12 L 9 14 M 9 14 L 7 12.5 M 7 12.5 L 11.5 11" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

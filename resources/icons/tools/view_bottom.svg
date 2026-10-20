@@ -1,17 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
     <polygon points="12,11.4 19.5,15.7 12,20 4.5,15.7" fill="#FF0000" stroke="none" />
-    <circle cx="4.5" cy="13.95" r="0.75" fill="#000000" />
-    <circle cx="4.5" cy="11.12" r="0.75" fill="#000000" />
-    <circle cx="4.5" cy="8.3" r="0.75" fill="#000000" />
-    <circle cx="7" cy="6.87" r="0.75" fill="#000000" />
-    <circle cx="9.5" cy="5.43" r="0.75" fill="#000000" />
-    <circle cx="12" cy="4" r="0.75" fill="#000000" />
-    <circle cx="14.5" cy="5.43" r="0.75" fill="#000000" />
-    <circle cx="17" cy="6.87" r="0.75" fill="#000000" />
-    <circle cx="19.5" cy="8.3" r="0.75" fill="#000000" />
-    <circle cx="19.5" cy="11.12" r="0.75" fill="#000000" />
-    <circle cx="19.5" cy="13.95" r="0.75" fill="#000000" />
-    <circle cx="12" cy="6.83" r="0.75" fill="#000000" />
-    <circle cx="12" cy="9.65" r="0.75" fill="#000000" />
+    <circle cx="4.5" cy="13.95" r="1" fill="#000000" />
+    <circle cx="4.5" cy="8.3" r="1" fill="#000000" />
+    <circle cx="8.25" cy="6.15" r="1" fill="#000000" />
+    <circle cx="12" cy="4" r="1" fill="#000000" />
+    <circle cx="15.75" cy="6.15" r="1" fill="#000000" />
+    <circle cx="19.5" cy="8.3" r="1" fill="#000000" />
+    <circle cx="19.5" cy="13.95" r="1" fill="#000000" />
+    <circle cx="12" cy="9.65" r="1" fill="#000000" />
     <path d="M 11 10.83 L 20.5 16.27 M 20.5 15.13 L 11 20.57 M 13 20.57 L 3.5 15.13 M 3.5 16.27 L 13 10.83" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

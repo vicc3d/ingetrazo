@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <circle cx="5.2" cy="11" r="0.52" fill="#000000" />
-    <circle cx="7.07" cy="11" r="0.52" fill="#000000" />
-    <circle cx="8.93" cy="11" r="0.52" fill="#000000" />
-    <circle cx="10.8" cy="11" r="0.52" fill="#000000" />
-    <path d="M 2 14.5 L 8.65 2.31" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
-    <path d="M 14 14.5 L 7.35 2.31" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
-    <circle cx="8" cy="3.5" r="0.95" fill="#FF0000" />
+    <circle cx="5.5" cy="11.5" r="0.5" fill="#000000" />
+    <circle cx="8.5" cy="11.5" r="0.5" fill="#000000" />
+    <circle cx="10.5" cy="11.5" r="0.5" fill="#000000" />
+    <path d="M 2 14.5 L 8 3.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+    <path d="M 14 14.5 L 8 3.5" fill="none" stroke="#000000" stroke-width="1" stroke-linecap="round" />
+    <circle cx="8" cy="4" r="1" fill="#FF0000" />
 </svg>
